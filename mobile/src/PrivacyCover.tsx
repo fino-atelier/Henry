@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, Image, StyleSheet, View } from 'react-native';
+import { AppState, Image, Keyboard, StyleSheet, View } from 'react-native';
 
 // 앱을 전환하는 동안 할 일이나 메모가 미리보기에 보이지 않도록 화면을 덮는다.
 // iPhone은 전환을 시작하는 순간 'inactive'가 된다.
@@ -8,7 +8,10 @@ export function PrivacyCover() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
-      setCovered(state === 'inactive' || state === 'background');
+      const leaving = state === 'inactive' || state === 'background';
+      setCovered(leaving);
+      // 키보드는 앱 화면보다 위에 따로 떠서 덮이지 않으므로 직접 닫는다.
+      if (leaving) Keyboard.dismiss();
     });
     return () => subscription.remove();
   }, []);
