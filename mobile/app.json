@@ -29,7 +29,8 @@
           "imageWidth": 190,
           "backgroundColor": "#fff7ec"
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }

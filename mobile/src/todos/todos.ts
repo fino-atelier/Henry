@@ -1,22 +1,28 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
 export type Todo = {
-  id: string;
+  id: number;
   title: string;
   done: boolean;
 };
 
-// 아래 함수들은 받은 배열을 고치지 않고 새 배열을 돌려준다.
-// React는 배열이 새것으로 바뀌어야 화면을 다시 그린다.
+// SQLite에는 참/거짓 타입이 없어서 done을 0 또는 1로 저장한다.
+type TodoRow = { id: number; title: string; done: number };
 
-export function addTodo(todos: Todo[], id: string, title: string): Todo[] {
-  const trimmed = title.trim();
-  if (trimmed === '') return todos;
-  return [{ id, title: trimmed, done: false }, ...todos];
+export async function listTodos(db: SQLiteDatabase): Promise<Todo[]> {
+  const rows = await db.getAllAsync<TodoRow>('SELECT id, title, done FROM todos ORDER BY id DESC');
+  return rows.map((row) => ({ ...row, done: row.done === 1 }));
 }
 
-export function toggleTodo(todos: Todo[], id: string): Todo[] {
-  return todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo));
+// 사용자가 입력한 값은 SQL 문장에 직접 붙이지 않고 ? 자리에 넘긴다.
+export async function addTodo(db: SQLiteDatabase, title: string) {
+  await db.runAsync('INSERT INTO todos (title) VALUES (?)', title.trim());
 }
 
-export function removeTodo(todos: Todo[], id: string): Todo[] {
-  return todos.filter((todo) => todo.id !== id);
+export async function setTodoDone(db: SQLiteDatabase, id: number, done: boolean) {
+  await db.runAsync('UPDATE todos SET done = ? WHERE id = ?', done ? 1 : 0, id);
+}
+
+export async function removeTodo(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM todos WHERE id = ?', id);
 }
