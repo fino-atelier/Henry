@@ -18,9 +18,12 @@ type TodoRow = {
   due_time: string | null;
 };
 
+// 완료하지 않은 일 → 마감일이 가까운 일 순서. 마감일이 없으면 뒤로 보낸다.
+// 같은 날에는 시간이 정해진 일이 먼저, 조건이 모두 같으면 최근에 추가한 일이 먼저다.
 export async function listTodos(db: SQLiteDatabase): Promise<Todo[]> {
   const rows = await db.getAllAsync<TodoRow>(
-    'SELECT id, title, done, due_date, due_time FROM todos ORDER BY id DESC'
+    `SELECT id, title, done, due_date, due_time FROM todos
+     ORDER BY done, due_date IS NULL, due_date, due_time IS NULL, due_time, id DESC`
   );
   return rows.map((row) => ({
     id: row.id,

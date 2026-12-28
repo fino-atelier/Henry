@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { ACCENT } from '../colors';
 import { formatDue, isOverdue } from './due';
@@ -17,7 +18,11 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
   const dueText = todo.due && `${formatDue(todo.due, now)}${overdue ? ' · 지남' : ''}`;
 
   return (
-    <View style={styles.row}>
+    <Animated.View
+      style={styles.row}
+      entering={FadeIn.duration(200)}
+      exiting={FadeOut.duration(150)}
+    >
       <Pressable
         style={styles.main}
         onPress={onToggle}
@@ -26,7 +31,11 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
         accessibilityLabel={dueText ? `${todo.title}, 마감일 ${dueText}` : todo.title}
       >
         <View style={[styles.box, todo.done && styles.boxDone]}>
-          {todo.done && <Text style={styles.check}>✓</Text>}
+          {todo.done && (
+            <Animated.Text entering={ZoomIn.duration(150)} style={styles.check}>
+              ✓
+            </Animated.Text>
+          )}
         </View>
         <View style={styles.content}>
           <Text style={[styles.title, todo.done && styles.titleDone]}>{todo.title}</Text>
@@ -49,7 +58,7 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
       >
         <Text style={styles.remove}>삭제</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }
 

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   Alert,
   AppState,
-  FlatList,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACCENT } from '../colors';
@@ -121,7 +121,9 @@ export function TodoScreen() {
         onOpenSheet={() => openSheet('new')}
       />
 
-      <FlatList
+      <Animated.FlatList
+        // 순서가 바뀌면 항목이 새 자리로 미끄러지듯 움직인다.
+        itemLayoutAnimation={LinearTransition.duration(250)}
         data={todos}
         keyExtractor={(todo) => String(todo.id)}
         keyboardShouldPersistTaps="handled"
