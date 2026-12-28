@@ -1,20 +1,19 @@
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { PrivacyCover } from './src/PrivacyCover';
+import { DATABASE_NAME, migrate } from './src/database';
+import { TodoScreen } from './src/todos/TodoScreen';
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrate}>
+        <TodoScreen />
+      </SQLiteProvider>
+      <PrivacyCover />
+      <StatusBar style="dark" />
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

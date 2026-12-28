@@ -1,0 +1,71 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ACCENT } from '../colors';
+import { dayFrom, formatDue, type Due } from './due';
+
+type Props = {
+  due: Due | null;
+  now: Date;
+  onChange: (due: Due | null) => void;
+  onOpenSheet: () => void;
+};
+
+export function DueChips({ due, now, onChange, onOpenSheet }: Props) {
+  const quick = [
+    { label: '오늘', date: dayFrom(now, 0) },
+    { label: '내일', date: dayFrom(now, 1) },
+  ];
+  const isQuick = due !== null && due.time === null && quick.some(({ date }) => date === due.date);
+  const custom = due && !isQuick ? due : null;
+
+  return (
+    <View style={styles.chips}>
+      {quick.map(({ label, date }) => {
+        const selected = isQuick && due.date === date;
+        return (
+          <Chip
+            key={label}
+            label={label}
+            selected={selected}
+            // 고른 것을 한 번 더 누르면 마감일이 없어진다.
+            onPress={() => onChange(selected ? null : { date, time: null })}
+          />
+        );
+      })}
+      <Chip
+        label={custom ? formatDue(custom, now) : '기타'}
+        selected={custom !== null}
+        onPress={onOpenSheet}
+      />
+    </View>
+  );
+}
+
+function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      style={[styles.chip, props.selected && styles.chipSelected]}
+      onPress={props.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`마감일 ${props.label}`}
+      accessibilityState={{ selected: props.selected }}
+    >
+      <Text style={[styles.text, props.selected && styles.textSelected]}>{props.label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 16 },
+  chip: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: '#98a2b3',
+    borderRadius: 22,
+  },
+  chipSelected: { backgroundColor: ACCENT, borderColor: ACCENT },
+  text: { fontSize: 15, color: '#344054' },
+  textSelected: { fontWeight: '600', color: '#fff' },
+});

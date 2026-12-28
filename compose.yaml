@@ -1,4 +1,5 @@
-# 실행: HOST_IP=$(ipconfig getifaddr en0) docker compose up
+# 실행: HOST_IP=$(ipconfig getifaddr en1) docker compose up
+# en1은 이 Mac의 Wi-Fi 장치다. 다른 Mac에서는 networksetup -listallhardwareports 로 확인한다.
 name: henry
 
 services:
@@ -10,8 +11,8 @@ services:
     tty: true
     stdin_open: true
     environment:
-      # 휴대폰이 접속할 Mac의 주소. 없으면 컨테이너 내부 주소가 안내되어 연결되지 않는다.
-      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP:?HOST_IP=$$(ipconfig getifaddr en0) 를 앞에 붙여 실행하세요}
+      # 휴대폰이 접속할 Mac의 Wi-Fi 주소. 없으면 컨테이너 내부 주소가 안내되어 연결되지 않는다.
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_IP:?HOST_IP=$$(ipconfig getifaddr en1) 를 앞에 붙여 실행하세요}
       EXPO_NO_TELEMETRY: "1"
     ports:
       - "8081:8081"
@@ -19,6 +20,9 @@ services:
       - ./mobile:/app
       # node_modules는 iCloud 폴더가 아닌 Docker 볼륨에 저장한다.
       - mobile_node_modules:/app/node_modules
+      # Expo 로그인 정보. 저장소에 올라가지 않도록 Docker 볼륨에만 둔다.
+      - expo_home:/root/.expo
 
 volumes:
   mobile_node_modules:
+  expo_home:
