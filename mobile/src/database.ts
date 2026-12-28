@@ -10,6 +10,8 @@ const migrations = [
     title TEXT NOT NULL,
     done INTEGER NOT NULL DEFAULT 0
   );`,
+  `ALTER TABLE todos ADD COLUMN due_date TEXT;
+   ALTER TABLE todos ADD COLUMN due_time TEXT;`,
 ];
 
 export async function migrate(db: SQLiteDatabase) {

@@ -30,7 +30,8 @@
           "backgroundColor": "#fff7ec"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "@react-native-community/datetimepicker"
     ]
   }
 }

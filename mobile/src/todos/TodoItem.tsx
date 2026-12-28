@@ -1,14 +1,21 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ACCENT } from '../colors';
+import { formatDue, isOverdue } from './due';
 import type { Todo } from './todos';
 
 type Props = {
   todo: Todo;
+  now: Date;
   onToggle: () => void;
+  onEdit: () => void;
   onRemove: () => void;
 };
 
-export function TodoItem({ todo, onToggle, onRemove }: Props) {
+export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
+  const overdue = todo.due !== null && !todo.done && isOverdue(todo.due, now);
+  const dueText = todo.due && `${formatDue(todo.due, now)}${overdue ? ' · 지남' : ''}`;
+
   return (
     <View style={styles.row}>
       <Pressable
@@ -16,20 +23,31 @@ export function TodoItem({ todo, onToggle, onRemove }: Props) {
         onPress={onToggle}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: todo.done }}
-        accessibilityLabel={todo.title}
+        accessibilityLabel={dueText ? `${todo.title}, 마감일 ${dueText}` : todo.title}
       >
         <View style={[styles.box, todo.done && styles.boxDone]}>
           {todo.done && <Text style={styles.check}>✓</Text>}
         </View>
-        <Text style={[styles.title, todo.done && styles.titleDone]}>{todo.title}</Text>
+        <View style={styles.content}>
+          <Text style={[styles.title, todo.done && styles.titleDone]}>{todo.title}</Text>
+          {dueText && <Text style={[styles.due, overdue && styles.overdue]}>{dueText}</Text>}
+        </View>
       </Pressable>
       <Pressable
-        style={styles.remove}
+        style={styles.action}
+        onPress={onEdit}
+        accessibilityRole="button"
+        accessibilityLabel={`${todo.title} 수정`}
+      >
+        <Text style={styles.edit}>수정</Text>
+      </Pressable>
+      <Pressable
+        style={styles.action}
         onPress={onRemove}
         accessibilityRole="button"
         accessibilityLabel={`${todo.title} 삭제`}
       >
-        <Text style={styles.removeText}>삭제</Text>
+        <Text style={styles.remove}>삭제</Text>
       </Pressable>
     </View>
   );
@@ -52,10 +70,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxDone: { backgroundColor: '#1d5fd1', borderColor: '#1d5fd1' },
+  boxDone: { backgroundColor: ACCENT, borderColor: ACCENT },
   check: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  title: { flex: 1, fontSize: 17, color: '#101828' },
+  content: { flex: 1, gap: 4 },
+  title: { fontSize: 17, color: '#101828' },
   titleDone: { color: '#667085', textDecorationLine: 'line-through' },
-  remove: { minHeight: 44, justifyContent: 'center', paddingLeft: 16 },
-  removeText: { fontSize: 15, color: '#b42318' },
+  due: { fontSize: 14, color: '#667085' },
+  overdue: { fontWeight: '600', color: '#b42318' },
+  action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  edit: { fontSize: 15, color: '#475467' },
+  remove: { fontSize: 15, fontWeight: '600', color: ACCENT },
 });
