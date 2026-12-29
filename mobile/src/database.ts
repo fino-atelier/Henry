@@ -12,6 +12,11 @@ const migrations = [
   );`,
   `ALTER TABLE todos ADD COLUMN due_date TEXT;
    ALTER TABLE todos ADD COLUMN due_time TEXT;`,
+  `CREATE TABLE memos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    body TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+  );`,
 ];
 
 export async function migrate(db: SQLiteDatabase) {
