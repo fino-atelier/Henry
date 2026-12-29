@@ -1,4 +1,5 @@
-import { dayFrom, formatDue, formatTime, isOverdue, toggleDate, toggleTime } from './due';
+import { dayFrom, formatTime } from '../dates';
+import { formatDue, isOverdue, toggleDate, toggleTime } from './due';
 
 const morning = new Date(2026, 11, 29, 8, 30);
 const yearEnd = new Date(2026, 11, 31, 23, 40);

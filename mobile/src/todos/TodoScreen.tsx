@@ -2,7 +2,6 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import {
   Alert,
-  AppState,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -14,6 +13,7 @@ import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACCENT } from '../colors';
+import { useNow } from '../useNow';
 import type { Due } from './due';
 import { DueChips } from './DueChips';
 import { TodoItem } from './TodoItem';
@@ -28,7 +28,7 @@ export function TodoScreen() {
   const [draftDue, setDraftDue] = useState<Due | null>(null);
   // 창에서 고치는 대상. 'new'는 새로 입력 중인 할 일의 마감일이다.
   const [editing, setEditing] = useState<Todo | 'new' | null>(null);
-  const [now, setNow] = useState(() => new Date());
+  const [now, refreshNow] = useNow();
 
   const canAdd = draft.trim() !== '';
   const remaining = todos?.filter((todo) => !todo.done).length ?? 0;
@@ -39,20 +39,12 @@ export function TodoScreen() {
       .catch(() => Alert.alert('할 일을 불러오지 못했습니다', '앱을 다시 열어 주세요.'));
   }, [db]);
 
-  // 자정이 지난 뒤 앱으로 돌아오면 '오늘'과 '지남' 표시를 새로 계산한다.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') setNow(new Date());
-    });
-    return () => subscription.remove();
-  }, []);
-
   // 데이터베이스를 먼저 바꾸고, 바뀐 목록을 다시 읽어 화면에 반영한다.
   async function save(change: () => Promise<void>) {
     try {
       await change();
       setTodos(await listTodos(db));
-      setNow(new Date());
+      refreshNow();
       return true;
     } catch {
       Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');

@@ -1,0 +1,76 @@
+import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+
+import { ACCENT } from './colors';
+
+type ToggleRowProps = {
+  label: string;
+  value?: string | null;
+  on: boolean;
+  onToggle: (on: boolean) => void;
+};
+
+export function ToggleRow({ label, value, on, onToggle }: ToggleRowProps) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+      <Switch
+        style={styles.switch}
+        value={on}
+        onValueChange={onToggle}
+        trackColor={{ true: ACCENT }}
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+type PickerProps = { mode: 'date' | 'time'; value: Date; onPick: (picked: Date) => void };
+
+export function Picker({ mode, value, onPick }: PickerProps) {
+  // Android의 선택기는 화면에 끼워 넣을 수 없고 대화상자로만 열린다.
+  if (Platform.OS === 'android') {
+    return (
+      <Pressable
+        style={styles.change}
+        onPress={() =>
+          DateTimePickerAndroid.open({ mode, value, onValueChange: (_, picked) => onPick(picked) })
+        }
+        accessibilityRole="button"
+      >
+        <Text style={styles.changeText}>{mode === 'date' ? '날짜 바꾸기' : '시간 바꾸기'}</Text>
+      </Pressable>
+    );
+  }
+  return (
+    <DateTimePicker
+      mode={mode}
+      display={mode === 'date' ? 'inline' : 'spinner'}
+      value={value}
+      onValueChange={(_, picked) => onPick(picked)}
+      locale="ko-KR"
+      themeVariant="light"
+      accentColor={ACCENT}
+      style={styles.picker}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#d0d5dd',
+  },
+  label: { fontSize: 17, color: '#101828' },
+  value: { flex: 1, textAlign: 'right', fontSize: 16, color: '#475467' },
+  // Switch는 기본값이 위쪽 정렬이라 글자와 가운데를 맞춰 준다.
+  switch: { alignSelf: 'center' },
+  change: { minHeight: 48, justifyContent: 'center' },
+  changeText: { fontSize: 17, fontWeight: '600', color: ACCENT },
+  picker: { alignSelf: 'center' },
+});

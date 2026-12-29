@@ -1,43 +1,20 @@
 import { useRouter } from 'expo-router';
-import { addDatabaseChangeListener, useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACCENT } from '../colors';
-import { formatDate, formatTime, toDateString, toTimeString } from '../todos/due';
+import { formatDate, formatTime, toDateString, toTimeString } from '../dates';
+import { useStoredData } from '../useStoredData';
 import { listMemos, summarize, type Memo } from './memos';
 
 export function MemoListScreen() {
-  const db = useSQLiteContext();
   const router = useRouter();
-  const [memos, setMemos] = useState<Memo[]>();
   const [search, setSearch] = useState('');
-
-  // 검색어가 바뀌거나 메모가 저장될 때마다 목록을 다시 읽는다.
-  useEffect(() => {
-    let latest = 0;
-    async function load() {
-      const request = ++latest;
-      try {
-        const found = await listMemos(db, search);
-        // 늦게 도착한 이전 결과가 새 결과를 덮지 않게 한다.
-        if (request === latest) setMemos(found);
-      } catch {
-        if (request === latest) {
-          Alert.alert('메모를 불러오지 못했습니다', '앱을 다시 열어 주세요.');
-        }
-      }
-    }
-    load();
-    const subscription = addDatabaseChangeListener(({ tableName }) => {
-      if (tableName === 'memos') load();
-    });
-    return () => {
-      latest = -1;
-      subscription.remove();
-    };
-  }, [db, search]);
+  // 검색어가 바뀌면 read가 새로 만들어져 목록을 다시 읽는다.
+  const read = useCallback((db: SQLiteDatabase) => listMemos(db, search), [search]);
+  const memos = useStoredData('memos', read, '메모를 불러오지 못했습니다');
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>

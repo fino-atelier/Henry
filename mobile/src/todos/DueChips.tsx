@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCENT } from '../colors';
-import { dayFrom, formatDue, type Due } from './due';
+import { dayFrom } from '../dates';
+import { formatDue, type Due } from './due';
 
 type Props = {
   due: Due | null;
