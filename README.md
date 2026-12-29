@@ -1,5 +1,5 @@
 # Henry
-날씨, 스케줄, 할 일 관리, 메모, 뉴스를 한 곳에 모아 개인 비서를 만들고 있습니다.<br>
+날씨, 스케줄, 할 일 관리, 일기, 뉴스를 한 곳에 모아 개인 비서를 만들고 있습니다.<br>
 A full-time daily assistant for weather, schedule, tasks, notes, and news.
 
 ## Note

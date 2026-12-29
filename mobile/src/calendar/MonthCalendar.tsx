@@ -1,6 +1,6 @@
 import { Picker } from '@react-native-picker/picker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ACCENT } from '../colors';
 import { formatDate } from '../dates';
@@ -9,21 +9,43 @@ import { formatMonth, goToMonth, monthWeeks, moveMonth, yearsAround } from './ca
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 type Props = {
-  selected: string;
+  // 이 날짜가 들어 있는 달을 보여 준다.
+  shown: string;
+  // 색을 채워 표시할 날짜.
+  selected?: string;
   today: string;
   now: Date;
-  hasSchedule: (date: string) => boolean;
+  // 기록이 있는 날을 점으로 표시하거나, 날짜에 Henry의 모자를 씌운다.
+  mark: 'dot' | 'hat';
+  markLabel: string;
+  isMarked: (date: string) => boolean;
+  // 이날보다 뒤의 날짜는 누를 수 없다.
+  lastDate?: string;
+  // 화살표나 월 고르기로 달을 옮겼을 때
+  onMove: (date: string) => void;
+  // 날짜를 눌렀을 때
   onSelect: (date: string) => void;
 };
 
-export function MonthCalendar({ selected, today, now, hasSchedule, onSelect }: Props) {
+export function MonthCalendar({
+  shown,
+  selected,
+  today,
+  now,
+  mark,
+  markLabel,
+  isMarked,
+  lastDate,
+  onMove,
+  onSelect,
+}: Props) {
   // 달력 → 월 → 연도 순서로 넓혀 고른다. null이면 달력이고, year는 보고 있는 연도다.
   const [picker, setPicker] = useState<{ view: 'months' | 'years'; year: number } | null>(null);
-  const [year, month] = selected.split('-').map(Number);
+  const [year, month] = shown.split('-').map(Number);
   const [thisYear, thisMonth] = today.split('-').map(Number);
 
   const choosingYear = picker?.view === 'years';
-  const title = picker ? `${picker.year}년` : formatMonth(selected);
+  const title = picker ? `${picker.year}년` : formatMonth(shown);
 
   function pressTitle() {
     if (picker === null) setPicker({ view: 'months', year });
@@ -33,13 +55,13 @@ export function MonthCalendar({ selected, today, now, hasSchedule, onSelect }: P
 
   // 화살표는 달력에서는 달을, 월을 고를 때는 연도를 넘긴다.
   function move(step: number) {
-    if (picker === null) onSelect(moveMonth(selected, step, today));
+    if (picker === null) onMove(moveMonth(shown, step, today));
     else setPicker({ ...picker, year: picker.year + step });
   }
 
-  function select(date: string) {
+  function jump(date: string) {
     setPicker(null);
-    onSelect(date);
+    onMove(date);
   }
 
   return (
@@ -61,10 +83,10 @@ export function MonthCalendar({ selected, today, now, hasSchedule, onSelect }: P
           <Text style={styles.month}>{title}</Text>
           <Text style={styles.chevron}>{choosingYear ? '▴' : '▾'}</Text>
         </Pressable>
-        {(selected !== today || picker) && (
+        {(shown !== today || picker) && (
           <Pressable
             style={styles.button}
-            onPress={() => select(today)}
+            onPress={() => jump(today)}
             accessibilityRole="button"
             accessibilityLabel="오늘로 이동"
           >
@@ -110,7 +132,7 @@ export function MonthCalendar({ selected, today, now, hasSchedule, onSelect }: P
               <Pressable
                 key={value}
                 style={styles.choice}
-                onPress={() => select(goToMonth(selected, picker.year, value, today))}
+                onPress={() => jump(goToMonth(shown, picker.year, value, today))}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
               >
@@ -152,34 +174,39 @@ export function MonthCalendar({ selected, today, now, hasSchedule, onSelect }: P
               </Text>
             ))}
           </View>
-          {monthWeeks(selected).map((week) => (
+          {monthWeeks(shown).map((week) => (
             <View key={week[0]} style={styles.week}>
               {week.map((date, day) => {
                 const isSelected = date === selected;
-                const marked = hasSchedule(date);
+                const marked = isMarked(date);
+                const disabled = lastDate !== undefined && date > lastDate;
                 return (
                   <Pressable
                     key={date}
-                    style={styles.day}
+                    style={[styles.day, disabled && styles.dayDisabled]}
+                    disabled={disabled}
                     onPress={() => onSelect(date)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${formatDate(date, now)}${marked ? ', 일정 있음' : ''}`}
-                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`${formatDate(date, now)}${marked ? `, ${markLabel}` : ''}`}
+                    accessibilityState={{ selected: isSelected, disabled }}
                   >
                     <View style={[styles.circle, isSelected && styles.circleSelected]}>
                       <Text
                         style={[
                           styles.number,
                           dayColor(day),
-                          date.slice(0, 7) !== selected.slice(0, 7) && styles.otherMonth,
+                          date.slice(0, 7) !== shown.slice(0, 7) && styles.otherMonth,
                           date === today && styles.numberToday,
                           isSelected && styles.numberSelected,
                         ]}
                       >
                         {Number(date.slice(8))}
                       </Text>
+                      {mark === 'hat' && marked && (
+                        <Image source={require('../../assets/hat.png')} style={styles.hat} />
+                      )}
                     </View>
-                    <View style={[styles.dot, marked && styles.dotMarked]} />
+                    {mark === 'dot' && <View style={[styles.dot, marked && styles.dotMarked]} />}
                   </Pressable>
                 );
               })}
@@ -217,7 +244,14 @@ const styles = StyleSheet.create({
   wheelItem: { fontSize: 22, color: '#101828' },
   week: { flexDirection: 'row' },
   weekday: { flex: 1, paddingVertical: 6, textAlign: 'center', fontSize: 13, color: '#475467' },
-  day: { flex: 1, alignItems: 'center', paddingVertical: 3 },
+  day: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 3,
+  },
+  dayDisabled: { opacity: 0.35 },
   circle: {
     width: 36,
     height: 36,
@@ -232,6 +266,8 @@ const styles = StyleSheet.create({
   otherMonth: { opacity: 0.4 },
   numberToday: { fontWeight: '700', color: ACCENT },
   numberSelected: { fontWeight: '700', color: '#fff' },
+  // 모자챙과 숫자 사이를 조금 띄운다.
+  hat: { position: 'absolute', top: -3, width: 19, height: 11 },
   dot: { width: 5, height: 5, marginTop: 2, borderRadius: 3 },
   dotMarked: { backgroundColor: ACCENT },
 });

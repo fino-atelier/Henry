@@ -6,7 +6,7 @@ import { ACCENT } from '../colors';
 import { DATABASE_NAME, migrate } from '../database';
 import { PrivacyCover } from '../PrivacyCover';
 
-// 메모가 저장되면 목록이 알 수 있도록 데이터베이스의 변경 알림을 켠다.
+// 일기나 일정이 저장되면 목록이 알 수 있도록 데이터베이스의 변경 알림을 켠다.
 const databaseOptions = { enableChangeListener: true };
 
 export default function RootLayout() {
@@ -22,7 +22,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="memo/[id]" options={{ title: '메모' }} />
+          <Stack.Screen name="diary/[date]" options={{ title: '일기' }} />
         </Stack>
       </SQLiteProvider>
       <PrivacyCover />

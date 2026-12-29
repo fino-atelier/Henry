@@ -3,12 +3,12 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { monthWeeks } from '../calendar/calendar';
+import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
-import { monthWeeks } from './calendar';
-import { MonthCalendar } from './MonthCalendar';
 import { formatPeriod, includesDate, newPeriod, type Period } from './period';
 import {
   addSchedule,
@@ -89,10 +89,14 @@ export function ScheduleScreen() {
         ListHeaderComponent={
           <>
             <MonthCalendar
+              shown={selected}
               selected={selected}
               today={today}
               now={now}
-              hasSchedule={(date) => on(date).length > 0}
+              mark="dot"
+              markLabel="일정 있음"
+              isMarked={(date) => on(date).length > 0}
+              onMove={setSelected}
               onSelect={setSelected}
             />
             <Text style={styles.selected} accessibilityRole="header">
