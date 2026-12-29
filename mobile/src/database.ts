@@ -17,6 +17,14 @@ const migrations = [
     body TEXT NOT NULL,
     updated_at INTEGER NOT NULL
   );`,
+  `CREATE TABLE schedules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    start_date TEXT NOT NULL,
+    start_time TEXT,
+    end_date TEXT NOT NULL,
+    end_time TEXT
+  );`,
 ];
 
 export async function migrate(db: SQLiteDatabase) {

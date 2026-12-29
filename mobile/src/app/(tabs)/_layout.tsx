@@ -10,6 +10,10 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>할 일</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="schedules">
+        <NativeTabs.Trigger.Label>일정</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="memos">
         <NativeTabs.Trigger.Label>메모</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="note.text" md="description" />
