@@ -1,0 +1,32 @@
+import { Stack } from 'expo-router';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
+
+import { ACCENT } from '../colors';
+import { DATABASE_NAME, migrate } from '../database';
+import { PrivacyCover } from '../PrivacyCover';
+
+// 메모가 저장되면 목록이 알 수 있도록 데이터베이스의 변경 알림을 켠다.
+const databaseOptions = { enableChangeListener: true };
+
+export default function RootLayout() {
+  return (
+    <>
+      <SQLiteProvider databaseName={DATABASE_NAME} options={databaseOptions} onInit={migrate}>
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: '#fff' },
+            headerTintColor: ACCENT,
+            headerTitleStyle: { color: '#101828' },
+            headerBackButtonDisplayMode: 'minimal',
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="memo/[id]" options={{ title: '메모' }} />
+        </Stack>
+      </SQLiteProvider>
+      <PrivacyCover />
+      <StatusBar style="dark" />
+    </>
+  );
+}
