@@ -86,7 +86,7 @@ export function TodoScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <Text style={styles.heading} accessibilityRole="header">
         할 일
       </Text>
@@ -127,6 +127,8 @@ export function TodoScreen() {
         data={todos}
         keyExtractor={(todo) => String(todo.id)}
         keyboardShouldPersistTaps="handled"
+        // 마지막 항목이 아래쪽 탭에 가려지지 않게 iPhone이 여백을 넣어 준다.
+        contentInsetAdjustmentBehavior="automatic"
         renderItem={({ item }) => (
           <TodoItem
             todo={item}
