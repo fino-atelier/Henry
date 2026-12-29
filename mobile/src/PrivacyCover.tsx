@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Image, Keyboard, StyleSheet, View } from 'react-native';
 
-// 앱을 전환하는 동안 할 일이나 메모가 미리보기에 보이지 않도록 화면을 덮는다.
+// 앱을 전환하는 동안 할 일이나 일기가 미리보기에 보이지 않도록 화면을 덮는다.
 // iPhone은 전환을 시작하는 순간 'inactive'가 된다.
 export function PrivacyCover() {
   const [covered, setCovered] = useState(false);

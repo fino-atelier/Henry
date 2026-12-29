@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { migrate } from '../database';
 import { toDate } from '../dates';
 import { openTestDatabase } from '../testing/openTestDatabase';
-import { goToMonth, monthWeeks, moveMonth } from './calendar';
+import { goToMonth, monthWeeks, moveMonth } from '../calendar/calendar';
 import {
   formatPeriod,
   includesDate,

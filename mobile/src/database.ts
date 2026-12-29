@@ -25,6 +25,29 @@ const migrations = [
     end_date TEXT NOT NULL,
     end_time TEXT
   );`,
+  // 메모를 마지막으로 고친 날짜의 일기로 옮긴다. 같은 날 메모가 여러 개면 빈 줄을 두고 이어 붙인다.
+  // 첫 줄은 제목, 나머지는 내용이 된다.
+  `CREATE TABLE diaries (
+    date TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    moods TEXT NOT NULL
+  );
+  INSERT INTO diaries (date, title, content, moods)
+    SELECT
+      date,
+      CASE instr(body, char(10)) WHEN 0 THEN body ELSE substr(body, 1, instr(body, char(10)) - 1) END,
+      CASE instr(body, char(10)) WHEN 0 THEN '' ELSE substr(body, instr(body, char(10)) + 1) END,
+      ''
+    FROM (
+      SELECT date, group_concat(body, char(10) || char(10)) AS body
+      FROM (
+        SELECT date(updated_at / 1000, 'unixepoch', 'localtime') AS date, body
+        FROM memos ORDER BY updated_at, id
+      )
+      GROUP BY date
+    );
+  DROP TABLE memos;`,
 ];
 
 export async function migrate(db: SQLiteDatabase) {
