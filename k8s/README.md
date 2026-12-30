@@ -58,11 +58,27 @@ kubectl -n monitoring get secret grafana -o jsonpath='{.data.admin-password}' | 
 
 대시보드를 고치려면 `k8s/monitoring/`의 `henry.json`(서버 상태)이나 `logs.json`(로그)을 바꾸고 `kubectl apply -k k8s/monitoring`을 다시 실행합니다.
 
+## Kubernetes 상태 보기 (Headlamp)
+
+`kubectl apply -k k8s/monitoring`을 하면 Grafana와 함께 올라갑니다. 볼 때마다 이 명령을 켜 두고 http://localhost:4466 을 엽니다.
+
+```sh
+kubectl -n monitoring port-forward svc/headlamp 4466
+```
+
+로그인할 때는 비밀번호 대신 8시간 동안 쓸 수 있는 토큰을 씁니다. 아래 명령은 토큰을 화면에 보여주지 않고 바로 복사합니다(Mac). VS Code 안의 브라우저 말고 Safari나 Chrome에서 붙여 넣습니다.
+
+```sh
+kubectl -n monitoring create token viewer --duration=8h | tr -d '\n' | pbcopy
+```
+
+보기 전용이라 바꾸거나 지울 수 없고, 비밀 값(Secret)도 보이지 않습니다. 바꿀 때는 `kubectl`을 씁니다.
+
 ## 잠깐 끄기와 다시 켜기
 
 ```sh
 kubectl -n henry scale deploy/server statefulset/db --replicas=0
-kubectl -n monitoring scale deploy/grafana deploy/alloy statefulset/prometheus statefulset/loki --replicas=0
+kubectl -n monitoring scale deploy/grafana deploy/alloy deploy/headlamp statefulset/prometheus statefulset/loki --replicas=0
 ```
 
 ```sh
