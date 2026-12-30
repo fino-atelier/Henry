@@ -1,0 +1,45 @@
+name: 서버 검사
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:18-trixie
+        env:
+          POSTGRES_USER: henry
+          POSTGRES_DB: henry
+          # 검사가 끝나면 사라지는 DB라 비밀번호 없이 접속한다.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U henry" --health-interval 2s --health-retries 15
+    env:
+      DJANGO_SECRET_KEY: only-for-ci
+      POSTGRES_HOST: localhost
+      POSTGRES_PASSWORD: ""
+    steps:
+      # 외부 액션은 태그가 바뀌어도 영향을 받지 않도록 커밋으로 고정한다.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py test

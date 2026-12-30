@@ -1,3 +1,4 @@
+# 처음 한 번: .env.example을 .env로 복사하고 값을 채운다.
 # 실행: HOST_IP=$(ipconfig getifaddr en1) docker compose up
 # en1은 이 Mac의 Wi-Fi 장치다. 다른 Mac에서는 networksetup -listallhardwareports 로 확인한다.
 name: henry
@@ -23,6 +24,42 @@ services:
       # Expo 로그인 정보. 저장소에 올라가지 않도록 Docker 볼륨에만 둔다.
       - expo_home:/root/.expo
 
+  server:
+    build:
+      context: ./server
+      target: dev
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    init: true
+    environment:
+      DJANGO_DEBUG: "1"
+      # 휴대폰은 Mac의 Wi-Fi 주소로 접속한다.
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${HOST_IP}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env.example을 .env로 복사하고 값을 채우세요}
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env.example을 .env로 복사하고 값을 채우세요}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 포트를 열지 않아 server 컨테이너에서만 접속할 수 있다.
+  db:
+    image: postgres:18-trixie
+    environment:
+      POSTGRES_USER: henry
+      POSTGRES_DB: henry
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "henry", "-h", "localhost"]
+      interval: 2s
+      retries: 30
+
 volumes:
   mobile_node_modules:
   expo_home:
+  db_data:
