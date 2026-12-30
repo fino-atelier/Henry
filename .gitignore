@@ -1,0 +1,3 @@
+# 비밀번호와 API 키. 형식은 .env.example에 있다.
+.env
+.DS_Store
