@@ -1,0 +1,278 @@
+{
+  "uid": "henry-logs",
+  "title": "Henry 로그",
+  "tags": [
+    "henry"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": false,
+  "links": [
+    {
+      "type": "link",
+      "title": "서버 상태",
+      "url": "/d/henry",
+      "icon": "dashboard",
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "app",
+        "label": "어디",
+        "type": "custom",
+        "query": "전체 : .+, 서버 : server, 데이터베이스 : db, DB 구조 변경 : migrate",
+        "options": [
+          {
+            "selected": true,
+            "text": "전체",
+            "value": ".+"
+          },
+          {
+            "selected": false,
+            "text": "서버",
+            "value": "server"
+          },
+          {
+            "selected": false,
+            "text": "데이터베이스",
+            "value": "db"
+          },
+          {
+            "selected": false,
+            "text": "DB 구조 변경",
+            "value": "migrate"
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "전체",
+          "value": ".+"
+        },
+        "includeAll": false,
+        "multi": false,
+        "hide": 0
+      },
+      {
+        "name": "level",
+        "label": "수준",
+        "type": "custom",
+        "query": "전체 : .*, 경고와 오류 : warning|error|critical|fatal|panic, 오류만 : error|critical|fatal|panic",
+        "options": [
+          {
+            "selected": true,
+            "text": "전체",
+            "value": ".*"
+          },
+          {
+            "selected": false,
+            "text": "경고와 오류",
+            "value": "warning|error|critical|fatal|panic"
+          },
+          {
+            "selected": false,
+            "text": "오류만",
+            "value": "error|critical|fatal|panic"
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "전체",
+          "value": ".*"
+        },
+        "includeAll": false,
+        "multi": false,
+        "hide": 0
+      },
+      {
+        "name": "search",
+        "label": "찾을 글자",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "로그 수",
+      "description": "위에서 고른 조건에 맞는 로그를 수준별로 셉니다. 수준을 알 수 없는 로그는 빠집니다.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "range",
+          "expr": "sum(count_over_time({app=~\"$app\", level=~\"info\"} | level=~\"$level\" |~ `(?i)$search` [$__interval]))",
+          "legendFormat": "정보"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "range",
+          "expr": "sum(count_over_time({app=~\"$app\", level=~\"warning\"} | level=~\"$level\" |~ `(?i)$search` [$__interval]))",
+          "legendFormat": "경고"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "range",
+          "expr": "sum(count_over_time({app=~\"$app\", level=~\"error|critical|fatal|panic\"} | level=~\"$level\" |~ `(?i)$search` [$__interval]))",
+          "legendFormat": "오류"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "barAlignment": 0,
+            "fillOpacity": 100,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "정보"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "경고"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fbb315"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "오류"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#dc3c3d"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 120
+    },
+    {
+      "id": 2,
+      "type": "logs",
+      "title": "로그",
+      "description": "최근 것이 위에 나옵니다. 한 줄을 누르면 자세한 내용이 펼쳐집니다.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 20
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "queryType": "range",
+          "maxLines": 500,
+          "expr": "{app=~\"$app\", level=~\"$level\"} |~ `(?i)$search`"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showCommonLabels": false,
+        "prettifyLogMessage": false
+      }
+    }
+  ]
+}

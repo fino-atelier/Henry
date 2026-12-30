@@ -25,6 +25,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "config.metrics.MetricsMiddleware",
+    "config.logs.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # 배포용 서버에서 관리자 화면의 CSS와 이미지를 보낸다.
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -84,6 +85,30 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "json": {"()": "config.logs.JsonFormatter"},
+        "text": {"format": "%(levelname)s %(name)s: %(message)s"},
+    },
+    "handlers": {
+        # 개발할 때는 사람이 읽기 쉬운 글로 남긴다.
+        "console": {"class": "logging.StreamHandler", "formatter": "text" if DEBUG else "json"},
+        "null": {"class": "logging.NullHandler"},
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        # Django의 기본 설정 대신 위의 console로 모은다.
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+        # 요청은 config/logs.py가 남기므로, 여기서는 서버 오류의 원인만 남긴다.
+        "django.request": {"level": "ERROR"},
+        "django.server": {"handlers": ["null"], "propagate": False},
+        # 엉뚱한 주소로 찔러 보는 요청이 많아 원인까지 남기면 로그가 넘친다. 400으로는 남는다.
+        "django.security.DisallowedHost": {"handlers": ["null"], "propagate": False},
+    },
+}
 
 LANGUAGE_CODE = "ko-kr"
 # 화면에 보이는 시간대. DB에는 UTC로 저장된다.

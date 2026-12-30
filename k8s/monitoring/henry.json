@@ -1008,5 +1008,14 @@
         }
       }
     }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "로그",
+      "url": "/d/henry-logs",
+      "icon": "doc",
+      "keepTime": true
+    }
   ]
 }
