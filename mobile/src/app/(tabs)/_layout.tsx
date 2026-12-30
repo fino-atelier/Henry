@@ -7,6 +7,10 @@ export default function TabLayout() {
   return (
     <NativeTabs tintColor={ACCENT} disableTransparentOnScrollEdge>
       <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>오늘</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="sun.max" md="sunny" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="todos">
         <NativeTabs.Trigger.Label>할 일</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
       </NativeTabs.Trigger>

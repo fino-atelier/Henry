@@ -6,12 +6,15 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+# 공공데이터포털 인증키. 기상청 API에 쓴다.
+DATA_GO_KR_KEY = os.environ["DATA_GO_KR_KEY"]
 # 오류 화면에 내부 정보가 보이므로 개발할 때만 켠다.
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
 
 INSTALLED_APPS = [
     "accounts",
+    "weather",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -56,6 +59,15 @@ DATABASES = {
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         # DB가 응답하지 않을 때 요청이 오래 매달리지 않게 한다.
         "OPTIONS": {"connect_timeout": 3},
+    }
+}
+
+# 서버를 여러 개 띄워도 받아 둔 날씨를 함께 쓰도록 DB에 저장한다.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache",
+        "OPTIONS": {"MAX_ENTRIES": 20_000},
     }
 }
 

@@ -48,6 +48,10 @@ const migrations = [
       GROUP BY date
     );
   DROP TABLE memos;`,
+  `CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );`,
 ];
 
 export async function migrate(db: SQLiteDatabase) {
