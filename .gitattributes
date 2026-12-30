@@ -1,0 +1,5 @@
+# Linux 컨테이너가 읽는 파일이다. Git이 줄바꿈을 CRLF로 바꾸면 설정이 달라진 것으로 보여
+# 필요 없는 재시작이 생기므로 LF로 고정한다.
+k8s/** text eol=lf
+server/** text eol=lf
+.env.example text eol=lf
