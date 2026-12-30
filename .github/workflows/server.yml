@@ -28,6 +28,7 @@ jobs:
         options: --health-cmd "pg_isready -U henry" --health-interval 2s --health-retries 15
     env:
       DJANGO_SECRET_KEY: only-for-ci
+      DATA_GO_KR_KEY: only-for-ci
       POSTGRES_HOST: localhost
       POSTGRES_PASSWORD: ""
     steps:
