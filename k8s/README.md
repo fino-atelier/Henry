@@ -74,6 +74,22 @@ kubectl -n monitoring create token viewer --duration=8h | tr -d '\n' | pbcopy
 
 보기 전용이라 바꾸거나 지울 수 없고, 비밀 값(Secret)도 보이지 않습니다. 바꿀 때는 `kubectl`을 씁니다.
 
+## 부하 시험
+
+서버가 1초에 요청을 몇 개까지 감당하는지 잽니다. 1분쯤 걸리고, 그동안 Mac이 느려질 수 있습니다. 실제 이용자가 쓰는 서버에서는 하지 않습니다.
+
+```sh
+kubectl -n henry delete job load-test --ignore-not-found
+kubectl apply -k k8s/load-test
+kubectl -n henry wait --for=jsonpath='{.status.ready}'=1 job/load-test --timeout=2m
+kubectl -n henry logs -f job/load-test
+```
+
+- 요청의 95%가 0.5초 안에 끝나고 실패가 없으면 감당한 것으로 봅니다. 단계는 `k8s/load-test/job.yaml`의 `RATES`에서 바꿉니다.
+- 기상청은 시작할 때만 최대 4번 호출합니다. 시험 중에는 저장해 둔 자료를 씁니다.
+- 이 Mac에서는 2026-12-30에 여러 번 재는 동안 1초 80개까지는 늘 감당했습니다. 100~120개는 Mac이 얼마나 바쁜지에 따라 결과가 달랐습니다. 요청이 늘면 CPU 사용이 크게 늘고 메모리는 거의 그대로입니다.
+- 서버를 바꾸거나 코드가 크게 바뀌면 다시 재서 `k8s/monitoring/henry.json`의 `capacity`를 고칩니다. 대시보드의 "지금 몇 %"가 이 숫자를 100%로 봅니다.
+
 ## 잠깐 끄기와 다시 켜기
 
 ```sh
