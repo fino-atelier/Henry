@@ -1,0 +1,39 @@
+# DB의 표를 최신 구조로 바꾸는 한 번짜리 작업. 서버가 여러 개여도 한 곳에서만 실행한다.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  # DB가 켜지기 전이면 실패하므로 여러 번 다시 시도한다.
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: henry-server
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "python manage.py createcachetable && python manage.py migrate"]
+          envFrom:
+            - secretRef:
+                name: henry
+          env:
+            - name: POSTGRES_HOST
+              value: db
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
