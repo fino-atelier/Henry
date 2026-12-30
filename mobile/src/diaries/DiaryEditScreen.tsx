@@ -113,11 +113,6 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
       <Stack.Screen
         options={{
           title: formatDate(date, now),
-          // iOS 26의 상단 바는 기본이 투명해서 글이 그 아래로 들어가 가려진다.
-          headerTransparent: false,
-          headerStyle: { backgroundColor: '#fff' },
-          headerShadowVisible: false,
-          scrollEdgeEffects: { top: 'hidden' },
           // 입력 중에는 키보드를 닫는 완료 버튼을, 읽는 중에는 삭제 버튼을 보여 준다.
           headerRight:
             typing || written

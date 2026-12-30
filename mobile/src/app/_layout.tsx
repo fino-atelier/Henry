@@ -19,10 +19,16 @@ export default function RootLayout() {
             headerTintColor: ACCENT,
             headerTitleStyle: { color: '#101828' },
             headerBackButtonDisplayMode: 'minimal',
+            // iOS 26의 상단 바는 기본이 투명해서 내용이 그 아래로 들어가 가려진다.
+            headerTransparent: false,
+            headerStyle: { backgroundColor: '#fff' },
+            headerShadowVisible: false,
+            scrollEdgeEffects: { top: 'hidden' },
           }}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="diary/[date]" options={{ title: '일기' }} />
+          <Stack.Screen name="region" options={{ title: '지역 선택' }} />
         </Stack>
       </SQLiteProvider>
       <PrivacyCover />
