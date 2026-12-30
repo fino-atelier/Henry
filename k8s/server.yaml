@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+spec:
+  # 하나가 멈추거나 새 버전으로 바뀌는 동안 다른 하나가 요청을 처리한다.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: server
+  template:
+    metadata:
+      labels:
+        app: server
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # migrate 작업이 끝날 때까지 기다린다. 끝나지 않았으면 실패하고 다시 시도한다.
+        - name: wait-for-migrate
+          image: henry-server
+          imagePullPolicy: IfNotPresent
+          command: ["python", "manage.py", "migrate", "--check"]
+          envFrom: &secrets
+            - secretRef:
+                name: henry
+          env: &env
+            - name: POSTGRES_HOST
+              value: db
+            - name: DJANGO_ALLOWED_HOSTS
+              value: localhost
+          resources: &resources
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 384Mi
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: server
+          image: henry-server
+          imagePullPolicy: IfNotPresent
+          envFrom: *secrets
+          env: *env
+          ports:
+            - containerPort: 8000
+          # 꺼지는 서버로는 요청이 오지 않게 바뀔 때까지 잠깐 더 일한다.
+          # 이 시간이 없으면 새 버전으로 바꿀 때 일부 요청이 실패한다.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          # 응답이 없으면 다시 켠다.
+          livenessProbe:
+            httpGet: &live
+              path: /healthz
+              port: 8000
+              # Django는 허용한 주소로 온 요청만 받는다.
+              httpHeaders:
+                - name: Host
+                  value: localhost
+            timeoutSeconds: 3
+          # DB까지 연결된 동안에만 요청을 보낸다.
+          readinessProbe:
+            httpGet:
+              <<: *live
+              path: /readyz
+            periodSeconds: 5
+            timeoutSeconds: 5
+          resources: *resources
+          securityContext: *locked
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # 나머지 파일은 읽기 전용이라, gunicorn이 쓰는 임시 폴더만 따로 준다.
+        - name: tmp
+          emptyDir: {}
+---
+# 서버 2개를 주소 하나로 묶는다. Docker Desktop에서는 localhost:8080으로 열린다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+spec:
+  type: LoadBalancer
+  selector:
+    app: server
+  ports:
+    - port: 8080
+      targetPort: 8000

@@ -21,5 +21,9 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
 FROM base AS prod
 RUN uv sync --locked --no-dev
 COPY . .
+# settings.py가 요구하는 값을 이 명령에만 임시로 넣는다. 실제 값은 실행할 때 받는다.
+RUN DJANGO_SECRET_KEY=build DATA_GO_KR_KEY=build POSTGRES_HOST=build POSTGRES_PASSWORD=build \
+    python manage.py collectstatic --noinput
 USER henry
-CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000"]
+# 기상청의 응답을 기다리는 동안에도 다른 요청을 처리하도록 스레드를 여러 개 둔다.
+CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--no-control-socket"]
