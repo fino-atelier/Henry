@@ -1,0 +1,83 @@
+// henry에 있는 Pod의 로그를 Kubernetes에서 받아 Loki로 보낸다.
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces {
+    names = ["henry"]
+  }
+}
+
+// 검색할 때 고를 이름표를 붙인다. 이름표의 종류가 많으면 Loki가 느려지므로 꼭 필요한 것만 둔다.
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label  = "app"
+  }
+  // Job이 만든 Pod에는 app 대신 job-name이 있다.
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_job_name"]
+    regex         = "(.+)"
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.level.receiver]
+}
+
+// 읽기 쉬운 글로 바꾸고, 수준(info, warning, error)을 이름표로 붙인다.
+loki.process "level" {
+  forward_to = [loki.write.loki.receiver]
+
+  stage.drop {
+    expression = "^\\s*$"
+  }
+
+  // Henry 서버의 로그: 한 줄짜리 JSON에서 내용과 오류의 원인을 꺼낸다.
+  stage.match {
+    selector = "{app=~\".+\"} |~ \"^\\\\{\""
+
+    stage.json {
+      expressions = {level = "", message = "", exception = ""}
+    }
+    stage.template {
+      source   = "text"
+      template = "{{ .message }}{{ if .exception }}\n{{ .exception }}{{ end }}"
+    }
+    stage.output {
+      source = "text"
+    }
+  }
+
+  // PostgreSQL의 'LOG:'와 gunicorn의 '[INFO]'
+  stage.match {
+    selector = "{app=~\".+\"} !~ \"^\\\\{\""
+
+    stage.regex {
+      expression = "(?:\\] |\\[)(?P<level>LOG|INFO|WARNING|ERROR|FATAL|PANIC|CRITICAL)(?::|\\])"
+    }
+    stage.template {
+      source   = "level"
+      template = "{{ if eq .Value \"LOG\" }}info{{ else }}{{ ToLower .Value }}{{ end }}"
+    }
+  }
+
+  stage.labels {
+    values = {level = ""}
+  }
+  stage.label_drop {
+    values = ["instance", "job"]
+  }
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

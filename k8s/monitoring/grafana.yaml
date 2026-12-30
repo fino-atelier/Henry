@@ -70,6 +70,9 @@ spec:
             - name: config
               mountPath: /etc/grafana/provisioning/dashboards/henry.json
               subPath: henry.json
+            - name: config
+              mountPath: /etc/grafana/provisioning/dashboards/logs.json
+              subPath: logs.json
             - name: data
               mountPath: /var/lib/grafana
             - name: tmp

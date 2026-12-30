@@ -32,7 +32,7 @@ kubectl -n henry logs -l app=server      # 로그
 kubectl -n henry describe pod <이름>     # 켜지지 않을 때 이유
 ```
 
-## 그래프로 보기 (Grafana)
+## 그래프와 로그 보기 (Grafana)
 
 처음 한 번만 올립니다. 비밀번호는 무작위로 만들어집니다.
 
@@ -54,13 +54,15 @@ kubectl -n monitoring port-forward svc/grafana 3000
 kubectl -n monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
 ```
 
-대시보드를 고치려면 `k8s/monitoring/henry.json`을 바꾸고 `kubectl apply -k k8s/monitoring`을 다시 실행합니다.
+화면 위쪽의 **로그**와 **서버 상태** 버튼으로 두 대시보드를 오갑니다. 숫자는 15일, 로그는 14일 동안 보관합니다.
+
+대시보드를 고치려면 `k8s/monitoring/`의 `henry.json`(서버 상태)이나 `logs.json`(로그)을 바꾸고 `kubectl apply -k k8s/monitoring`을 다시 실행합니다.
 
 ## 잠깐 끄기와 다시 켜기
 
 ```sh
 kubectl -n henry scale deploy/server statefulset/db --replicas=0
-kubectl -n monitoring scale deploy/grafana statefulset/prometheus --replicas=0
+kubectl -n monitoring scale deploy/grafana deploy/alloy statefulset/prometheus statefulset/loki --replicas=0
 ```
 
 ```sh
