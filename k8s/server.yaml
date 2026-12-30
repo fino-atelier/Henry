@@ -52,6 +52,9 @@ spec:
           env: *env
           ports:
             - containerPort: 8000
+            # Prometheus가 이 이름을 보고 찾아온다. Service에는 없어 밖에서는 접속할 수 없다.
+            - name: metrics
+              containerPort: 9100
           # 꺼지는 서버로는 요청이 오지 않게 바뀔 때까지 잠깐 더 일한다.
           # 이 시간이 없으면 새 버전으로 바꿀 때 일부 요청이 실패한다.
           lifecycle:

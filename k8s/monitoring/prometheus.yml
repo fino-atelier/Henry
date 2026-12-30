@@ -1,0 +1,38 @@
+# 15초마다 숫자를 읽어 와 저장한다.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # Henry 서버: 요청 수, 응답 시간, 기상청 호출 수
+  - job_name: server
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [henry]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_container_port_name]
+        regex: metrics
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  # Kubernetes가 재는 CPU와 메모리
+  - job_name: kubelet
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    kubernetes_sd_configs:
+      - role: node
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      # kubelet의 인증서는 스스로 서명한 것이라 확인할 수 없다. 클러스터 안에서만 오가는 요청이다.
+      insecure_skip_verify: true
+    metric_relabel_configs:
+      # 그래프에 쓰는 것만 저장한다.
+      - source_labels: [__name__]
+        regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes|container_spec_memory_limit_bytes|machine_cpu_cores|machine_memory_bytes
+        action: keep
+      # 'server-dc9644694-grvdh'처럼 바뀌는 이름에서 앞부분만 꺼낸다.
+      - source_labels: [namespace, pod]
+        regex: henry;(server|db)-.*
+        target_label: app

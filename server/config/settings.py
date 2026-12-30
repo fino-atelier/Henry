@@ -24,6 +24,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.metrics.MetricsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # 배포용 서버에서 관리자 화면의 CSS와 이미지를 보낸다.
     "whitenoise.middleware.WhiteNoiseMiddleware",
