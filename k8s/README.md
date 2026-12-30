@@ -32,11 +32,40 @@ kubectl -n henry logs -l app=server      # 로그
 kubectl -n henry describe pod <이름>     # 켜지지 않을 때 이유
 ```
 
+## 그래프로 보기 (Grafana)
+
+처음 한 번만 올립니다. 비밀번호는 무작위로 만들어집니다.
+
+```sh
+kubectl apply -f k8s/monitoring/namespace.yaml
+kubectl -n monitoring create secret generic grafana --from-literal=admin-password="$(openssl rand -hex 16)"
+kubectl apply -k k8s/monitoring
+```
+
+볼 때마다 이 명령을 켜 두고 http://localhost:3000 을 엽니다. 이 Mac에서만 접속됩니다.
+
+```sh
+kubectl -n monitoring port-forward svc/grafana 3000
+```
+
+사용자 이름은 `admin`이고, 비밀번호는 이 명령으로 봅니다.
+
+```sh
+kubectl -n monitoring get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+대시보드를 고치려면 `k8s/monitoring/henry.json`을 바꾸고 `kubectl apply -k k8s/monitoring`을 다시 실행합니다.
+
 ## 잠깐 끄기와 다시 켜기
 
 ```sh
 kubectl -n henry scale deploy/server statefulset/db --replicas=0
+kubectl -n monitoring scale deploy/grafana statefulset/prometheus --replicas=0
+```
+
+```sh
 kubectl apply -k k8s
+kubectl apply -k k8s/monitoring
 ```
 
 `kubectl delete -k k8s`는 연습용 DB의 데이터까지 모두 지웁니다.
