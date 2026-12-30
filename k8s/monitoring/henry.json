@@ -13,7 +13,164 @@
   },
   "editable": false,
   "graphTooltip": 1,
+  "templating": {
+    "list": [
+      {
+        "name": "capacity",
+        "label": "1초에 감당하는 요청 수",
+        "type": "constant",
+        "query": "80",
+        "hide": 2
+      }
+    ]
+  },
   "panels": [
+    {
+      "id": 13,
+      "type": "gauge",
+      "title": "지금 몇 %",
+      "description": "서버가 감당할 수 있는 요청 가운데 지금 들어오는 비율입니다. 부하 시험에서 잰 1초 $capacity개가 100%입니다. 70%를 넘으면 서버를 늘릴 준비를 합니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(henry_request_seconds_count[1m])) / $capacity or vector(0)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 0.7
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 0.9
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "자료 없음",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "감당할 수 있는 요청 대비",
+      "description": "가장 바쁠 때도 노란 선(70%) 아래에 있어야 여유가 있습니다. 빨간 선은 90%입니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 18,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(henry_request_seconds_count[$__rate_interval])) / $capacity or vector(0)",
+          "legendFormat": "사용률",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": 60000,
+            "axisSoftMax": 1,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 0.7
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 0.9
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
     {
       "id": 1,
       "type": "stat",
@@ -25,7 +182,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -93,7 +250,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -153,7 +310,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -221,7 +378,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -291,7 +448,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -361,7 +518,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 0,
+        "y": 8,
         "w": 4,
         "h": 4
       },
@@ -431,7 +588,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 12,
         "w": 12,
         "h": 8
       },
@@ -550,7 +707,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 12,
         "w": 12,
         "h": 8
       },
@@ -645,7 +802,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 20,
         "w": 12,
         "h": 8
       },
@@ -741,7 +898,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 20,
         "w": 12,
         "h": 8
       },
@@ -837,7 +994,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 28,
         "w": 12,
         "h": 8
       },
@@ -899,7 +1056,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 28,
         "w": 12,
         "h": 8
       },
