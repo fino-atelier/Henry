@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
+import prometheus_client
 from django.conf import settings
 from django.core.cache import cache
 
@@ -28,6 +29,13 @@ PUBLISH_DELAY = timedelta(minutes=10)
 FORECAST_HOURS = (2, 5, 8, 11, 14, 17, 20, 23)
 # 받지 못했을 때 잠시 기다렸다가 다시 요청한다. 기상청이 멈춘 동안 요청이 쌓이지 않게 한다.
 RETRY_AFTER_SECONDS = 60
+
+CALLS = prometheus_client.Counter(
+    "henry_kma_calls", "기상청 단기예보 API를 호출한 횟수", ["result"]
+)
+# 처음부터 0으로 적어 두어야 첫 번째 호출도 늘어난 것으로 보인다.
+for _result in ("ok", "not_published", "error"):
+    CALLS.labels(_result)
 
 SKY = {"1": "clear", "3": "cloudy", "4": "overcast"}
 PRECIPITATION = {
@@ -94,12 +102,15 @@ def _latest(operation, times, region):
         try:
             items = _fetch(operation, time, region)
         except _NotPublished:
+            CALLS.labels("not_published").inc()
             continue
         except (OSError, ValueError, KeyError, TypeError) as error:
             # 연결이 안 되면 더 요청하지 않고, 저장해 둔 이전 자료만 찾는다.
             reachable = False
+            CALLS.labels("error").inc()
             logger.warning("기상청 %s 요청 실패: %s", operation, _describe(error))
             continue
+        CALLS.labels("ok").inc()
         cache.set(key, items, 24 * 60 * 60)
         return time, items
     raise WeatherUnavailable

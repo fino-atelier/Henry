@@ -25,5 +25,5 @@ COPY . .
 RUN DJANGO_SECRET_KEY=build DATA_GO_KR_KEY=build POSTGRES_HOST=build POSTGRES_PASSWORD=build \
     python manage.py collectstatic --noinput
 USER henry
-# 기상청의 응답을 기다리는 동안에도 다른 요청을 처리하도록 스레드를 여러 개 둔다.
-CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2", "--threads", "4", "--no-control-socket"]
+# 나머지 설정은 gunicorn.conf.py에 있다.
+CMD ["gunicorn", "config.wsgi"]
