@@ -105,7 +105,7 @@
       "gridPos": {
         "x": 6,
         "y": 0,
-        "w": 18,
+        "w": 14,
         "h": 8
       },
       "targets": [
@@ -172,6 +172,74 @@
       }
     },
     {
+      "id": 15,
+      "type": "stat",
+      "title": "특보 마지막 확인",
+      "description": "기상청의 특보를 마지막으로 제대로 확인한 뒤 지난 시간입니다. 1분마다 확인하므로 3분을 넘으면 문제가 있는 것입니다. 로그에서 \"특보 확인\"을 골라 원인을 찾습니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(henry_alert_last_check_seconds{source=\"kma_warnings\"} > 0)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 180
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 600
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "자료 없음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
+      }
+    },
+    {
       "id": 1,
       "type": "stat",
       "title": "실행 중인 서버",
@@ -192,7 +260,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(up{job=\"server\"})",
+          "expr": "sum(up{job=\"server\", app=\"server\"})",
           "legendFormat": "",
           "refId": "A"
         }

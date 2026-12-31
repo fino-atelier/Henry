@@ -1,0 +1,58 @@
+# 1분마다 기상특보를 확인하는 프로그램. 요청을 받지 않으므로 Service가 없다.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+spec:
+  # 둘이 되면 같은 것을 두 번 확인하므로 하나만 둔다. 바꿀 때도 이전 것을 먼저 끈다.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: alerts
+  template:
+    metadata:
+      labels:
+        app: alerts
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: wait-for-migrate
+          image: henry-server
+          imagePullPolicy: IfNotPresent
+          command: ["python", "manage.py", "migrate", "--check"]
+          envFrom: &secrets
+            - secretRef:
+                name: henry
+          env: &env
+            - name: POSTGRES_HOST
+              value: db
+          resources: &resources
+            requests:
+              cpu: 20m
+              memory: 96Mi
+            limits:
+              memory: 256Mi
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: alerts
+          image: henry-server
+          imagePullPolicy: IfNotPresent
+          command: ["python", "manage.py", "watch_alerts"]
+          envFrom: *secrets
+          env: *env
+          ports:
+            - name: metrics
+              containerPort: 9100
+          resources: *resources
+          securityContext: *locked

@@ -21,7 +21,7 @@ http://localhost:8080/readyz 에서 `{"status": "ok"}`가 나오면 성공입니
 docker build --target prod -t henry-server:dev server
 kubectl -n henry delete job migrate
 kubectl apply -k k8s
-kubectl -n henry rollout restart deploy/server
+kubectl -n henry rollout restart deploy/server deploy/alerts
 ```
 
 ## 살펴보기
@@ -93,7 +93,7 @@ kubectl -n henry logs -f job/load-test
 ## 잠깐 끄기와 다시 켜기
 
 ```sh
-kubectl -n henry scale deploy/server statefulset/db --replicas=0
+kubectl -n henry scale deploy/server deploy/alerts statefulset/db --replicas=0
 kubectl -n monitoring scale deploy/grafana deploy/alloy deploy/headlamp statefulset/prometheus statefulset/loki --replicas=0
 ```
 

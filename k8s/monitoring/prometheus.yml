@@ -3,7 +3,7 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  # Henry 서버: 요청 수, 응답 시간, 기상청 호출 수
+  # Henry 서버와 특보 확인: 요청 수, 응답 시간, 기상청 호출 수
   - job_name: server
     kubernetes_sd_configs:
       - role: pod
@@ -15,6 +15,8 @@ scrape_configs:
         action: keep
       - source_labels: [__meta_kubernetes_pod_name]
         target_label: pod
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        target_label: app
 
   # Kubernetes가 재는 CPU와 메모리
   - job_name: kubelet
