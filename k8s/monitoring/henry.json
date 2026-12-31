@@ -38,7 +38,7 @@
         "x": 0,
         "y": 0,
         "w": 6,
-        "h": 8
+        "h": 9
       },
       "targets": [
         {
@@ -106,7 +106,7 @@
         "x": 6,
         "y": 0,
         "w": 14,
-        "h": 8
+        "h": 9
       },
       "targets": [
         {
@@ -184,7 +184,7 @@
         "x": 20,
         "y": 0,
         "w": 4,
-        "h": 8
+        "h": 3
       },
       "targets": [
         {
@@ -234,7 +234,143 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "지진 마지막 확인",
+      "description": "기상청의 지진 통보문을 마지막으로 제대로 확인한 뒤 지난 시간입니다. 새 통보문이 없어도 확인했으면 0초로 돌아갑니다. 3분을 넘으면 문제가 있는 것입니다. 확인을 꺼 둔 서버에서는 \"자료 없음\"으로 나옵니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 3,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(henry_alert_last_check_seconds{source=\"kma_earthquakes\"} > 0)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 180
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 600
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "자료 없음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "지진해일 마지막 확인",
+      "description": "기상청의 지진해일 통보문을 마지막으로 제대로 확인한 뒤 지난 시간입니다. 새 통보문이 없어도 확인했으면 0초로 돌아갑니다. 3분을 넘으면 문제가 있는 것입니다. 확인을 꺼 둔 서버에서는 \"자료 없음\"으로 나옵니다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 6,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "time() - max(henry_alert_last_check_seconds{source=\"kma_tsunamis\"} > 0)",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0aac23",
+                "value": null
+              },
+              {
+                "color": "#fbb315",
+                "value": 180
+              },
+              {
+                "color": "#dc3c3d",
+                "value": 600
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "자료 없음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "auto"
       }
@@ -250,7 +386,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -318,7 +454,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -378,7 +514,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -446,7 +582,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -516,7 +652,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -586,7 +722,7 @@
       },
       "gridPos": {
         "x": 20,
-        "y": 8,
+        "y": 9,
         "w": 4,
         "h": 4
       },
@@ -656,7 +792,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -775,7 +911,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 13,
         "w": 12,
         "h": 8
       },
@@ -870,7 +1006,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 21,
         "w": 12,
         "h": 8
       },
@@ -966,7 +1102,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 21,
         "w": 12,
         "h": 8
       },
@@ -1062,7 +1198,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 29,
         "w": 12,
         "h": 8
       },
@@ -1124,7 +1260,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 29,
         "w": 12,
         "h": 8
       },
