@@ -14,6 +14,8 @@ class Region:
     # 기상청이 전국을 5km 간격으로 나눈 격자의 번호
     nx: int
     ny: int
+    # 기상청 자료에 두 번 나오는 곳은 하나를 목록에서 숨긴다. 이미 고른 앱이 있어 지우지는 않는다.
+    listed: bool = True
 
 
 REGIONS = {

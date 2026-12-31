@@ -183,6 +183,16 @@ class WarningViewTests(TestCase):
         SourceCheck.objects.create(source=kma_warnings.SOURCE, checked_at=NOW)
         self.assertEqual(self.get(PAJU)["checkedAt"], "2026-12-31T15:00:00+09:00")
 
+    def test_tells_when_checks_are_late(self):
+        self.assertTrue(self.get(PAJU)["late"])
+        check = SourceCheck.objects.create(
+            source=kma_warnings.SOURCE, checked_at=timezone.now() - timedelta(minutes=4)
+        )
+        self.assertFalse(self.get(PAJU)["late"])
+        check.checked_at = timezone.now() - timedelta(minutes=6)
+        check.save()
+        self.assertTrue(self.get(PAJU)["late"])
+
     def test_unknown_region_is_404(self):
         self.assertEqual(self.client.get("/v1/warnings/KR-0").status_code, 404)
 
