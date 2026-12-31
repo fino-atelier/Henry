@@ -26,6 +26,18 @@ wheels = [
 ]
 
 [[package]]
+name = "django-unfold"
+version = "0.113.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b3/d8/2ec6a5ee12c7e44cba88fb16f8313cc72be02e4c519913ed140bf76714f1/django_unfold-0.113.0.tar.gz", hash = "sha256:7af03dde67072bd7f934a3764646dc21153a36a2af60243a88559cef10f507b8", size = 1192846, upload-time = "2026-12-21T08:41:32.079Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/45/931c6a660c5bfa2cb337024ebb8f572e9eb47f6efcbe39ceec0868adabf1/django_unfold-0.113.0-py3-none-any.whl", hash = "sha256:5740c4b313fbb91cdc519598d1faef61c0125e2d18ad71f9c8aa42f4015d895b", size = 1333470, upload-time = "2026-12-21T08:41:30.81Z" },
+]
+
+[[package]]
 name = "gunicorn"
 version = "27.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -40,6 +52,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "django" },
+    { name = "django-unfold" },
     { name = "gunicorn" },
     { name = "prometheus-client" },
     { name = "psycopg", extra = ["binary"] },
@@ -54,6 +67,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = "~=6.1.4" },
+    { name = "django-unfold", specifier = "~=0.113.0" },
     { name = "gunicorn", specifier = "~=27.0" },
     { name = "prometheus-client", specifier = "~=0.27.0" },
     { name = "psycopg", extras = ["binary"], specifier = "~=3.3" },
