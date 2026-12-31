@@ -14,6 +14,7 @@ ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").spl
 
 INSTALLED_APPS = [
     "accounts",
+    "alerts",
     "weather",
     "django.contrib.admin",
     "django.contrib.auth",
