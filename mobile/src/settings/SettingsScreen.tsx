@@ -1,0 +1,125 @@
+import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useRef, type ReactNode } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { ACCENT } from '../colors';
+import { removeAllData } from '../database';
+import { useStoredData } from '../useStoredData';
+import { fullName, getRegion } from '../weather/region';
+
+export function SettingsScreen() {
+  const router = useRouter();
+  const db = useSQLiteContext();
+  const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
+  const removing = useRef(false);
+
+  async function removeAll() {
+    if (removing.current) return;
+    removing.current = true;
+    try {
+      await removeAllData(db);
+      Alert.alert('모두 삭제했습니다', '처음 설치했을 때와 같은 상태예요.');
+    } catch {
+      Alert.alert('삭제하지 못했습니다', '데이터는 그대로 있어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      removing.current = false;
+    }
+  }
+
+  // 되돌릴 수 없으므로 두 번 묻는다.
+  function confirmRemoveAll() {
+    Alert.alert(
+      '모든 데이터를 삭제할까요?',
+      '할 일, 일정, 일기와 고른 지역이 이 휴대폰에서 모두 사라집니다.',
+      [
+        { text: '취소', style: 'cancel' },
+        {
+          text: '계속',
+          style: 'destructive',
+          onPress: () =>
+            Alert.alert('정말 삭제할까요?', '삭제한 데이터는 되돌릴 수 없습니다.', [
+              { text: '취소', style: 'cancel' },
+              { text: '모두 삭제', style: 'destructive', onPress: removeAll },
+            ]),
+        },
+      ]
+    );
+  }
+
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.scroll}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <Section title="날씨">
+        <Pressable
+          style={styles.row}
+          onPress={() => router.navigate('/region')}
+          accessibilityRole="button"
+          accessibilityHint="다른 지역을 고릅니다"
+        >
+          <Text style={styles.label}>지역</Text>
+          {region !== undefined && (
+            <Text style={styles.link}>{region ? fullName(region) : '지역 선택'}</Text>
+          )}
+        </Pressable>
+      </Section>
+
+      <Section title="데이터">
+        <Text style={styles.note}>
+          할 일, 일정, 일기는 이 휴대폰에만 저장됩니다. Henry 서버로 보내지 않습니다.
+        </Text>
+        <Pressable style={styles.row} onPress={confirmRemoveAll} accessibilityRole="button">
+          <Text style={styles.remove}>모든 데이터 삭제</Text>
+        </Pressable>
+      </Section>
+
+      <Section title="정보">
+        <View style={styles.row} accessible>
+          <Text style={styles.label}>버전</Text>
+          <Text style={styles.value}>{Constants.expoConfig?.version}</Text>
+        </View>
+        <View style={styles.row} accessible>
+          <Text style={styles.label}>날씨 자료</Text>
+          <Text style={styles.value}>기상청</Text>
+        </View>
+      </Section>
+    </ScrollView>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle} accessibilityRole="header">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+  scroll: { paddingBottom: 24 },
+  section: { marginTop: 24 },
+  sectionTitle: { marginBottom: 4, fontSize: 20, fontWeight: '700', color: '#101828' },
+  note: { marginVertical: 6, fontSize: 14, lineHeight: 20, color: '#667085' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    minHeight: 52,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#d0d5dd',
+  },
+  label: { fontSize: 17, color: '#101828' },
+  value: { fontSize: 17, color: '#667085' },
+  link: { flexShrink: 1, textAlign: 'right', fontSize: 17, color: ACCENT },
+  remove: { fontSize: 17, fontWeight: '600', color: '#b42318' },
+});

@@ -65,3 +65,18 @@ export async function migrate(db: SQLiteDatabase) {
     });
   }
 }
+
+// 사용자가 저장한 내용을 모두 지운다. 나중에 표를 추가해도 빠뜨리지 않도록 표의 이름을 직접 찾는다.
+export async function removeAllData(db: SQLiteDatabase) {
+  const tables = await db.getAllAsync<{ name: string }>(
+    // android_metadata는 Android가 만들어 쓰는 표다.
+    `SELECT name FROM sqlite_master
+     WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'android_metadata'`
+  );
+  await db.withTransactionAsync(async () => {
+    for (const { name } of tables) {
+      // WHERE 없이 지우면 SQLite가 변경 알림을 보내지 않아, 다른 화면에 지운 내용이 남는다.
+      await db.execAsync(`DELETE FROM "${name}" WHERE true`);
+    }
+  });
+}
