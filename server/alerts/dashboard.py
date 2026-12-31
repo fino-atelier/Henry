@@ -5,6 +5,8 @@ from datetime import timedelta
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from notifications.models import AutoSend
+
 from . import warning_map
 from .models import EarthquakeReport, SourceCheck, TsunamiReport, WarningReport
 
@@ -23,6 +25,8 @@ def add_summary(request, context):
         now = timezone.now()
         context["earthquakes"] = EarthquakeReport.recent_domestic(now - timedelta(hours=24))
         context["tsunamis"] = TsunamiReport.in_force(now)
+    if request.user.has_perm("notifications.view_autosend"):
+        context["auto_off"] = AutoSend.objects.filter(enabled=False)
     return context
 
 

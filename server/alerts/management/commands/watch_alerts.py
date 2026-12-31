@@ -14,6 +14,7 @@ from django.utils import timezone
 from alerts import kma_earthquakes, kma_warnings
 from alerts.models import SourceCheck
 from config import data_go_kr
+from notifications import auto
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,7 @@ class Command(BaseCommand):
                 # DB가 다시 켜졌을 때 끊어진 연결을 계속 쓰지 않게 한다.
                 close_old_connections()
                 run_check(source)
+                notify(source)
             stop.wait(max(0, min(due.values()) - monotonic()))
 
 
@@ -95,3 +97,15 @@ def run_check(source):
     LAST_CHECK.labels(source).set(now.timestamp())
     if new:
         logger.info("새 %s %d건", source.label, new)
+
+
+def notify(source):
+    """확인에 실패했어도 부른다. 지난번에 알림을 만들지 못한 통보문이 있을 수 있다."""
+    try:
+        count = auto.create(source, timezone.now())
+    # 알림에 문제가 있어도 자료는 계속 확인하고, 다음에 다시 만든다.
+    except Exception:
+        logger.exception("%s 알림을 만들지 못했습니다.", source.label)
+        return
+    if count:
+        logger.info("%s 알림 %d건을 만들었습니다.", source.label, count)

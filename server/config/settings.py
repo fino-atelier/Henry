@@ -20,6 +20,7 @@ ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").spl
 INSTALLED_APPS = [
     "accounts",
     "alerts",
+    "notifications",
     "weather",
     # 관리자 화면의 디자인. django.contrib.admin보다 먼저 와야 그 화면을 대신한다.
     "unfold",
@@ -201,6 +202,29 @@ UNFOLD = {
                     _menu("지진", "earthquake", "alerts.earthquakereport"),
                     _menu("지진해일", "tsunami", "alerts.tsunamireport"),
                     _menu("자료 확인", "sync", "alerts.sourcecheck"),
+                ],
+            },
+            {
+                "title": "알림",
+                "items": [
+                    {
+                        "title": "수동 발송",
+                        "icon": "send",
+                        "link": reverse_lazy("admin:notifications_notification_add"),
+                        "permission": lambda request: request.user.has_perm(
+                            "notifications.add_notification"
+                        ),
+                    },
+                    {
+                        **_menu("발송 기록", "history", "notifications.notification"),
+                        # 수동 발송의 주소가 이 주소로 시작해, 그대로 두면 둘 다 고른 것처럼 보인다.
+                        "active": lambda request: (
+                            "/notifications/notification/" in request.path
+                            and not request.path.endswith("/add/")
+                        ),
+                    },
+                    _menu("자동 발송", "autorenew", "notifications.autosend"),
+                    _menu("휴대폰", "smartphone", "notifications.device"),
                 ],
             },
             {

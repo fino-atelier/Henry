@@ -1,0 +1,97 @@
+{% extends "admin/base_site.html" %}
+
+{% load i18n static unfold %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% url "admin:jsi18n" %}"></script>
+    {{ media }}
+    <script src="{% static "henry/send.js" %}" defer></script>
+{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="max-w-3xl">
+        {% include "unfold/helpers/messages/warning.html" with message="아직 푸시를 연결하지 않았습니다. 보내도 기록만 남고 휴대폰으로 가지 않습니다." %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if preview %}
+                {% for field in form %}{{ field.as_hidden }}{% endfor %}
+                {% component "unfold/components/card.html" with title="보내기 전에 확인하세요" %}
+                    <table class="w-full -my-2">
+                        <tbody>
+                            <tr>
+                                <th class="font-normal py-2 text-start w-1/4">종류</th>
+                                <td class="py-2 text-important">{{ preview.get_source_display }}{% if preview.magnitude is not None %} (규모 {{ preview.magnitude }}){% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">제목</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ preview.title }}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">내용</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ preview.body|linebreaksbr }}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">지역</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ preview_area }}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">받을 휴대폰</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ preview.recipients }}대</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">시험용 휴대폰</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ testers }}대</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                {% endcomponent %}
+                <div class="flex flex-wrap gap-3 justify-end mt-6">
+                    {% component "unfold/components/button.html" with submit=1 name="step" value="edit" variant="default" %}고치기{% endcomponent %}
+                    {% component "unfold/components/button.html" with submit=1 name="step" value="test" variant="default" %}시험용 {{ testers }}대에 보내기{% endcomponent %}
+                    {% component "unfold/components/button.html" with submit=1 name="step" value="send" variant="danger" %}{{ preview.recipients }}대에 보내기{% endcomponent %}
+                </div>
+            {% else %}
+                {% if form.errors %}{% include "unfold/helpers/messages/errornote.html" with errors=form.errors %}{% endif %}
+                {% for field in form %}
+                    {% include "unfold/helpers/field.html" with field=field %}
+                {% endfor %}
+                <div class="flex justify-end">
+                    {% component "unfold/components/button.html" with submit=1 name="step" value="preview" %}받을 휴대폰 수 확인{% endcomponent %}
+                </div>
+            {% endif %}
+        </form>
+
+        {% if not preview %}
+            {{ template_texts|json_script:"template-texts" }}
+            <div class="flex flex-col gap-6 mt-6">
+                {% component "unfold/components/card.html" with title="쓰는 방법" %}
+                    <ul class="flex flex-col gap-2">
+                        {% for rule in rules %}<li>{{ rule }}</li>{% endfor %}
+                    </ul>
+                {% endcomponent %}
+                {% component "unfold/components/card.html" with title="템플릿 전체" %}
+                    <table class="w-full -my-2">
+                        <tbody>
+                            {% for template in templates %}
+                                <tr>
+                                    <td class="{% if not forloop.first %}border-t border-base-200 dark:border-base-800 {% endif %}py-2 w-1/3">
+                                        <div class="text-important">{{ template.label }}</div>
+                                        <div>{{ template.source }} · {% if template.auto %}자동, 수동{% else %}수동만{% endif %}</div>
+                                    </td>
+                                    <td class="{% if not forloop.first %}border-t border-base-200 dark:border-base-800 {% endif %}py-2">
+                                        <div class="font-semibold text-important">{{ template.title }}</div>
+                                        <div>{{ template.body }}</div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endcomponent %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

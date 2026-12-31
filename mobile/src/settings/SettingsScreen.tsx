@@ -2,24 +2,44 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ACCENT } from '../colors';
 import { removeAllData } from '../database';
 import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
+import { getPreferences, savePreference, type Preferences } from '../notifications/preferences';
 import { useStoredData } from '../useStoredData';
 import { fullName, getRegion } from '../weather/region';
+
+const NOTIFICATIONS: { name: keyof Preferences; label: string }[] = [
+  { name: 'warnings', label: '기상특보' },
+  { name: 'earthquakes', label: '지진' },
+  { name: 'tsunamis', label: '지진해일' },
+];
 
 export function SettingsScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
   const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
+  const preferences = useStoredData(
+    'settings',
+    getPreferences,
+    '알림 설정을 불러오지 못했습니다'
+  );
   const removing = useRef(false);
 
   async function chooseMagnitude(magnitude: number) {
     try {
       await saveMinMagnitude(db, magnitude);
+    } catch {
+      Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  async function toggle(name: keyof Preferences, enabled: boolean) {
+    try {
+      await savePreference(db, name, enabled);
     } catch {
       Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');
     }
@@ -78,10 +98,29 @@ export function SettingsScreen() {
         </Pressable>
       </Section>
 
-      <Section title="지진">
+      <Section title="알림">
         <Text style={styles.note}>
-          고른 규모 이상의 국내 지진을 하루 동안 오늘 화면에 보여드려요. 지진해일 특보는 규모와
-          관계없이 보여드려요. 긴급재난문자를 대신하지 않으니 재난문자를 켜 두세요.
+          알림 기능은 아직 준비하고 있어요. 지금 고르면 알림이 시작될 때 그대로 적용돼요. 기상특보는
+          위에서 고른 지역의 것만 알려드려요.
+        </Text>
+        {preferences &&
+          NOTIFICATIONS.map(({ name, label }) => (
+            <View key={name} style={styles.row}>
+              <Text style={styles.label}>{label}</Text>
+              <Switch
+                value={preferences[name]}
+                onValueChange={(enabled) => toggle(name, enabled)}
+                trackColor={{ true: ACCENT }}
+                accessibilityLabel={`${label} 알림`}
+              />
+            </View>
+          ))}
+      </Section>
+
+      <Section title="지진 규모">
+        <Text style={styles.note}>
+          고른 규모 이상의 국내 지진을 오늘 화면에 하루 동안 보여드리고, 알림도 같은 규모부터 보내요.
+          지진해일은 규모와 관계없어요. 긴급재난문자를 대신하지 않으니 재난문자를 켜 두세요.
         </Text>
         <View style={styles.choices} accessibilityRole="radiogroup">
           {MAGNITUDES.map((magnitude) => {
