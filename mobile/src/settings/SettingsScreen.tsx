@@ -2,8 +2,9 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { removeAllData } from '../database';
 import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
@@ -85,7 +86,7 @@ export function SettingsScreen() {
       contentInsetAdjustmentBehavior="automatic"
     >
       <Section title="날씨">
-        <Pressable
+        <Button
           style={styles.row}
           onPress={() => router.navigate('/region')}
           accessibilityRole="button"
@@ -95,7 +96,7 @@ export function SettingsScreen() {
           {region !== undefined && (
             <Text style={styles.link}>{region ? fullName(region) : '지역 선택'}</Text>
           )}
-        </Pressable>
+        </Button>
       </Section>
 
       <Section title="알림">
@@ -126,7 +127,7 @@ export function SettingsScreen() {
           {MAGNITUDES.map((magnitude) => {
             const selected = magnitude === minMagnitude;
             return (
-              <Pressable
+              <Button
                 key={magnitude}
                 style={[styles.choice, selected && styles.choiceSelected]}
                 onPress={() => chooseMagnitude(magnitude)}
@@ -137,7 +138,7 @@ export function SettingsScreen() {
                 <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>
                   {magnitude.toFixed(1)}
                 </Text>
-              </Pressable>
+              </Button>
             );
           })}
         </View>
@@ -147,9 +148,9 @@ export function SettingsScreen() {
         <Text style={styles.note}>
           할 일, 일정, 일기는 이 휴대폰에만 저장됩니다. Henry 서버로 보내지 않습니다.
         </Text>
-        <Pressable style={styles.row} onPress={confirmRemoveAll} accessibilityRole="button">
+        <Button style={styles.row} onPress={confirmRemoveAll} accessibilityRole="button">
           <Text style={styles.remove}>모든 데이터 삭제</Text>
-        </Pressable>
+        </Button>
       </Section>
 
       <Section title="정보">

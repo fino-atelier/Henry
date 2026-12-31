@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Button } from '../Button';
 import { getJson } from '../api';
 import { ACCENT } from '../colors';
 import { fullName, saveRegion, searchRegions, type Region } from './region';
@@ -50,9 +51,9 @@ export function RegionScreen() {
           {failed ? '지역 목록을 받지 못했어요.' : '지역 목록을 불러오고 있어요.'}
         </Text>
         {failed && (
-          <Pressable style={styles.retry} onPress={retry} accessibilityRole="button">
+          <Button style={styles.retry} onPress={retry} accessibilityRole="button">
             <Text style={styles.retryText}>다시 시도</Text>
-          </Pressable>
+          </Button>
         )}
       </View>
     );
@@ -78,9 +79,9 @@ export function RegionScreen() {
         keyboardDismissMode="on-drag"
         contentInsetAdjustmentBehavior="automatic"
         renderItem={({ item }) => (
-          <Pressable style={styles.row} onPress={() => choose(item)} accessibilityRole="button">
+          <Button style={styles.row} onPress={() => choose(item)} accessibilityRole="button">
             <Text style={styles.name}>{fullName(item)}</Text>
-          </Pressable>
+          </Button>
         )}
         ListEmptyComponent={<Text style={styles.message}>찾는 지역이 없어요.</Text>}
       />

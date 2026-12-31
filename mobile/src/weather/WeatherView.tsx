@@ -1,5 +1,6 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, formatTime } from '../dates';
 import { fullName } from './region';
@@ -26,7 +27,7 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
 
   return (
     <>
-      <Pressable
+      <Button
         style={styles.region}
         onPress={onChangeRegion}
         accessibilityRole="button"
@@ -34,7 +35,7 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
       >
         <Text style={styles.regionName}>{fullName(region)}</Text>
         <Text style={styles.change}>변경</Text>
-      </Pressable>
+      </Button>
 
       <View style={styles.now}>
         <WeatherIcon condition={current} hour={hour} size={64} />
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   regionName: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: '#101828' },
   change: { fontSize: 15, color: ACCENT },
   now: { flexDirection: 'row', alignItems: 'center', gap: 20, marginVertical: 12 },
-  temperature: { fontSize: 52, fontWeight: '300', color: '#101828' },
+  temperature: { fontSize: 52, color: '#101828' },
   label: { fontSize: 17, color: '#101828' },
   detail: { marginTop: 4, fontSize: 15, color: '#475467' },
   hours: { marginTop: 20, marginBottom: 8 },

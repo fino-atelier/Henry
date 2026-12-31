@@ -1,7 +1,9 @@
 import { Picker } from '@react-native-picker/picker';
+import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate } from '../dates';
 import { formatMonth, goToMonth, monthWeeks, moveMonth, yearsAround } from './calendar';
@@ -73,7 +75,7 @@ export function MonthCalendar({
   return (
     <View>
       <View style={styles.header}>
-        <Pressable
+        <Button
           style={styles.title}
           onPress={pressTitle}
           accessibilityRole="button"
@@ -87,37 +89,51 @@ export function MonthCalendar({
           }
         >
           <Text style={styles.month}>{title}</Text>
-          <Text style={styles.chevron}>{choosingYear ? '▴' : '▾'}</Text>
-        </Pressable>
+          <SymbolView
+            name={
+              choosingYear
+                ? { ios: 'chevron.up', android: 'keyboard_arrow_up' }
+                : { ios: 'chevron.down', android: 'keyboard_arrow_down' }
+            }
+            size={14}
+            weight="semibold"
+            tintColor={ACCENT}
+          />
+        </Button>
         {(shown !== today || picker) && (
-          <Pressable
+          <Button
             style={styles.button}
             onPress={() => jump(today)}
             accessibilityRole="button"
             accessibilityLabel="오늘로 이동"
           >
             <Text style={styles.today}>오늘</Text>
-          </Pressable>
+          </Button>
         )}
         {choosingYear ? (
-          <Pressable
+          <Button
             style={styles.button}
             onPress={() => setPicker({ ...picker, view: 'months' })}
             accessibilityRole="button"
           >
             <Text style={styles.today}>완료</Text>
-          </Pressable>
+          </Button>
         ) : (
           <>
-            <Pressable
+            <Button
               style={styles.button}
               onPress={() => move(-1)}
               accessibilityRole="button"
               accessibilityLabel={picker ? '이전 해' : '이전 달'}
             >
-              <Text style={styles.arrow}>‹</Text>
-            </Pressable>
-            <Pressable
+              <SymbolView
+                name={{ ios: 'chevron.left', android: 'chevron_left' }}
+                size={20}
+                weight="semibold"
+                tintColor={ACCENT}
+              />
+            </Button>
+            <Button
               style={[styles.button, atEnd && styles.disabled]}
               disabled={atEnd}
               onPress={() => move(1)}
@@ -125,8 +141,13 @@ export function MonthCalendar({
               accessibilityState={{ disabled: atEnd }}
               accessibilityLabel={picker ? '다음 해' : '다음 달'}
             >
-              <Text style={styles.arrow}>›</Text>
-            </Pressable>
+              <SymbolView
+                name={{ ios: 'chevron.right', android: 'chevron_right' }}
+                size={20}
+                weight="semibold"
+                tintColor={ACCENT}
+              />
+            </Button>
           </>
         )}
       </View>
@@ -140,7 +161,7 @@ export function MonthCalendar({
               lastMonth !== undefined &&
               `${picker.year}-${String(value).padStart(2, '0')}` > lastMonth;
             return (
-              <Pressable
+              <Button
                 key={value}
                 style={[styles.choice, disabled && styles.disabled]}
                 disabled={disabled}
@@ -159,7 +180,7 @@ export function MonthCalendar({
                     {value}월
                   </Text>
                 </View>
-              </Pressable>
+              </Button>
             );
           })}
         </View>
@@ -195,7 +216,7 @@ export function MonthCalendar({
                 const marked = isMarked(date);
                 const disabled = lastDate !== undefined && date > lastDate;
                 return (
-                  <Pressable
+                  <Button
                     key={date}
                     style={[styles.day, disabled && styles.disabled]}
                     disabled={disabled}
@@ -221,7 +242,7 @@ export function MonthCalendar({
                       )}
                     </View>
                     {mark === 'dot' && <View style={[styles.dot, marked && styles.dotMarked]} />}
-                  </Pressable>
+                  </Button>
                 );
               })}
             </View>
@@ -242,10 +263,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
   month: { fontSize: 20, fontWeight: '600', color: '#101828' },
-  chevron: { fontSize: 16, color: ACCENT },
   button: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   today: { fontSize: 16, fontWeight: '600', color: ACCENT },
-  arrow: { fontSize: 30, lineHeight: 34, color: ACCENT },
   choices: { flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 8 },
   choice: { width: '25%', alignItems: 'center', paddingVertical: 10 },
   pill: {
@@ -277,7 +296,7 @@ const styles = StyleSheet.create({
   number: { fontSize: 17, color: '#101828' },
   sunday: { color: '#b42318' },
   saturday: { color: '#175cd3' },
-  otherMonth: { opacity: 0.4 },
+  otherMonth: { color: '#667085' },
   numberToday: { fontWeight: '700', color: ACCENT },
   numberSelected: { fontWeight: '700', color: '#fff' },
   // 모자챙과 숫자 사이를 조금 띄운다.

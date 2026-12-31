@@ -3,7 +3,6 @@ import { useState } from 'react';
 import {
   Alert,
   Keyboard,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -12,6 +11,7 @@ import {
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { KeyboardDoneBar } from '../KeyboardDoneBar';
 import { useNow } from '../useNow';
@@ -100,14 +100,14 @@ export function TodoScreen() {
             placeholderTextColor="#667085"
             accessibilityLabel="새 할 일"
           />
-          <Pressable
+          <Button
             style={[styles.add, !canAdd && styles.addDisabled]}
             onPress={handleAdd}
             disabled={!canAdd}
             accessibilityRole="button"
           >
             <Text style={styles.addText}>추가</Text>
-          </Pressable>
+          </Button>
         </View>
 
         <DueChips
@@ -119,7 +119,7 @@ export function TodoScreen() {
 
         <Animated.FlatList
           // 순서가 바뀌면 항목이 새 자리로 미끄러지듯 움직인다.
-          itemLayoutAnimation={LinearTransition.duration(250)}
+          itemLayoutAnimation={LinearTransition.springify()}
           data={todos}
           keyExtractor={(todo) => String(todo.id)}
           keyboardShouldPersistTaps="handled"

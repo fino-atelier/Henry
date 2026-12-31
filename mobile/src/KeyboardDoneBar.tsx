@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, type PressableProps } from 'react-native';
 import { KeyboardToolbar } from 'react-native-keyboard-controller';
 
+import { Button } from './Button';
 import { ACCENT } from './colors';
 
 // 키보드 바로 위에 붙는 막대. '완료'를 누르면 키보드만 닫고, 입력하던 글은 그대로 둔다.
@@ -13,9 +14,9 @@ export function KeyboardDoneBar({ enabled }: { enabled: boolean }) {
 }
 
 // 라이브러리의 버튼은 화면 읽기 기능이 영어로 읽어서 직접 만든다.
-function DoneButton({ onPress }: { onPress: React.ComponentProps<typeof Pressable>['onPress'] }) {
+function DoneButton({ onPress }: { onPress: PressableProps['onPress'] }) {
   return (
-    <Pressable
+    <Button
       style={styles.button}
       onPress={onPress}
       accessibilityRole="button"
@@ -24,7 +25,7 @@ function DoneButton({ onPress }: { onPress: React.ComponentProps<typeof Pressabl
       <Text style={styles.text} maxFontSizeMultiplier={1.3}>
         완료
       </Text>
-    </Pressable>
+    </Button>
   );
 }
 

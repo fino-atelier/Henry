@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { fullName, type Region } from './region';
 import type { Weather } from './weather';
@@ -21,7 +22,7 @@ export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
     return (
       <>
         <Text style={styles.message}>어느 지역의 날씨를 알려드릴까요?</Text>
-        <Button label="지역 선택" onPress={() => router.navigate('/region')} />
+        <ActionButton label="지역 선택" onPress={() => router.navigate('/region')} />
       </>
     );
   }
@@ -31,7 +32,7 @@ export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
         <Text style={styles.message}>
           {weather ? '새 날씨를 받지 못해 이전 날씨를 보여드려요.' : '날씨를 받지 못했어요.'}
         </Text>
-        <Button label="다시 시도" onPress={onRetry} />
+        <ActionButton label="다시 시도" onPress={onRetry} />
       </>
     );
   }
@@ -39,11 +40,11 @@ export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
   return <Text style={styles.message}>{fullName(region)}의 날씨를 불러오고 있어요.</Text>;
 }
 
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
+function ActionButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable style={styles.button} onPress={onPress} accessibilityRole="button">
+    <Button style={styles.button} onPress={onPress} accessibilityRole="button">
       <Text style={styles.buttonText}>{label}</Text>
-    </Pressable>
+    </Button>
   );
 }
 

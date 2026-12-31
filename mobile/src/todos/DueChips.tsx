@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { dayFrom } from '../dates';
 import { formatDue, type Due } from './due';
@@ -44,7 +45,7 @@ export function DueChips({ due, now, onChange, onOpenSheet }: Props) {
 
 function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <Button
       style={[styles.chip, props.selected && styles.chipSelected]}
       onPress={props.onPress}
       accessibilityRole="button"
@@ -52,7 +53,7 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
       accessibilityState={{ selected: props.selected }}
     >
       <Text style={[styles.text, props.selected && styles.textSelected]}>{props.label}</Text>
-    </Pressable>
+    </Button>
   );
 }
 
