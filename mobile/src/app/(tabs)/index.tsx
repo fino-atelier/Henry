@@ -1,1 +1,1 @@
-export { TodayScreen as default } from '../../weather/TodayScreen';
+export { TodayScreen as default } from '../../today/TodayScreen';

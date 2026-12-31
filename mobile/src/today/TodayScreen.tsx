@@ -1,0 +1,180 @@
+import { useRouter } from 'expo-router';
+import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
+import { useCallback, useState, type ReactNode } from 'react';
+import {
+  Alert,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ACCENT } from '../colors';
+import { toDate, toDateString } from '../dates';
+import { getDiary, headline } from '../diaries/diaries';
+import { formatMoods } from '../diaries/moods';
+import { formatPeriod, includesDate } from '../schedules/period';
+import { listSchedules } from '../schedules/schedules';
+import { TodoItem } from '../todos/TodoItem';
+import { listTodos, pickToday, setTodoDone, type Todo } from '../todos/todos';
+import { useNow } from '../useNow';
+import { useStoredData } from '../useStoredData';
+import { getRegion } from '../weather/region';
+import { useWeather } from '../weather/useWeather';
+import { WeatherCard } from '../weather/WeatherCard';
+import { WeatherStatus } from '../weather/WeatherStatus';
+
+export function TodayScreen() {
+  const router = useRouter();
+  const db = useSQLiteContext();
+  const [now, refresh] = useNow();
+  const [pulledAt, setPulledAt] = useState<Date>();
+  const today = toDateString(now);
+
+  const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
+  const { weather, failed, loading } = useWeather(region?.id, now);
+
+  const readSchedules = useCallback((db: SQLiteDatabase) => listSchedules(db, today, today), [today]);
+  const readDiary = useCallback((db: SQLiteDatabase) => getDiary(db, today), [today]);
+  const schedules = useStoredData('schedules', readSchedules, '일정을 불러오지 못했습니다')?.filter(
+    ({ period }) => includesDate(period, today)
+  );
+  const allTodos = useStoredData('todos', listTodos, '할 일을 불러오지 못했습니다');
+  const todos = allTodos && pickToday(allTodos, today);
+  const diary = useStoredData('diaries', readDiary, '일기를 불러오지 못했습니다');
+
+  const day = toDate(today, null);
+  const date = `${day.getMonth() + 1}월 ${day.getDate()}일 ${'일월화수목금토'[day.getDay()]}요일`;
+
+  async function toggle({ id, done }: Todo) {
+    try {
+      await setTodoDone(db, id, !done);
+    } catch {
+      Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <Text style={styles.heading} accessibilityRole="header">
+        오늘
+      </Text>
+      <Text style={styles.date}>{date}</Text>
+
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={styles.scroll}
+        refreshControl={
+          region ? (
+            <RefreshControl
+              tintColor={ACCENT}
+              // 앱으로 돌아와 저절로 받을 때는 표시하지 않는다.
+              refreshing={loading && pulledAt === now}
+              onRefresh={() => setPulledAt(refresh())}
+            />
+          ) : undefined
+        }
+      >
+        {weather && <WeatherCard weather={weather} onPress={() => router.navigate('/weather')} />}
+        <WeatherStatus region={region} weather={weather} failed={failed} onRetry={refresh} />
+
+        {/* 날씨와 달리 기기에 저장된 내용이라 인터넷이 끊겨도 보인다. */}
+        <Section title="할 일" onPress={() => router.navigate('/todos')}>
+          {todos?.shown.map((todo) => (
+            <TodoItem key={todo.id} todo={todo} now={now} onToggle={() => toggle(todo)} />
+          ))}
+          {todos?.shown.length === 0 && (
+            <Text style={styles.empty}>오늘까지 해야 할 일이 없어요.</Text>
+          )}
+          {todos !== undefined && todos.others > 0 && (
+            <Text style={styles.others}>그 밖에 남은 할 일 {todos.others}개</Text>
+          )}
+        </Section>
+
+        <Section title="일정" onPress={() => router.navigate('/schedules')}>
+          {schedules?.map(({ id, title, period }) => (
+            <View key={id} style={styles.row} accessible>
+              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.detail}>{formatPeriod(period, now)}</Text>
+            </View>
+          ))}
+          {schedules?.length === 0 && <Text style={styles.empty}>오늘은 일정이 없어요.</Text>}
+        </Section>
+
+        <Section title="일기" onPress={() => router.navigate('/diaries')}>
+          {diary !== undefined && (
+            <Pressable
+              style={styles.row}
+              onPress={() => router.navigate(`/diary/${today}`)}
+              accessibilityRole="button"
+            >
+              {diary ? (
+                <>
+                  {headline(diary) !== '' && (
+                    <Text style={styles.title} numberOfLines={1}>
+                      {headline(diary)}
+                    </Text>
+                  )}
+                  {diary.moods.length > 0 && (
+                    <Text style={styles.detail}>{formatMoods(diary.moods)}</Text>
+                  )}
+                </>
+              ) : (
+                <Text style={styles.write}>오늘 하루를 기록해 보세요!</Text>
+              )}
+            </Pressable>
+          )}
+        </Section>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+type SectionProps = { title: string; onPress: () => void; children: ReactNode };
+
+function Section({ title, onPress, children }: SectionProps) {
+  return (
+    <View style={styles.section}>
+      <Pressable
+        style={styles.sectionHeader}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${title} 모두 보기`}
+      >
+        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={styles.more}>모두 보기</Text>
+      </Pressable>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+  heading: { marginTop: 16, fontSize: 30, fontWeight: '700', color: '#101828' },
+  date: { marginTop: 4, marginBottom: 12, fontSize: 15, color: '#667085' },
+  scroll: { paddingBottom: 24 },
+  section: { marginTop: 24 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  sectionTitle: { fontSize: 20, fontWeight: '700', color: '#101828' },
+  more: { fontSize: 15, color: ACCENT },
+  row: {
+    gap: 4,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#d0d5dd',
+  },
+  title: { fontSize: 17, color: '#101828' },
+  detail: { fontSize: 14, color: '#667085' },
+  write: { fontSize: 17, color: ACCENT },
+  empty: { paddingVertical: 10, fontSize: 16, color: '#667085' },
+  others: { marginTop: 10, fontSize: 14, color: '#667085' },
+});

@@ -1,0 +1,50 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { fullName } from './region';
+import { describe, formatDegrees, localHour, type Weather } from './weather';
+import { WeatherIcon } from './WeatherIcon';
+
+// 오늘 화면에 보여주는 짧은 날씨. 누르면 자세한 날씨가 열린다.
+export function WeatherCard({ weather, onPress }: { weather: Weather; onPress: () => void }) {
+  const { current, days, region, source } = weather;
+  const hour = localHour(current.observedAt);
+  const today = days[0];
+
+  return (
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityHint="시간별, 날짜별 날씨를 엽니다"
+    >
+      <WeatherIcon condition={current} hour={hour} size={44} />
+      <Text style={styles.temperature}>{formatDegrees(current.temperature)}</Text>
+      <View style={styles.content}>
+        <Text style={styles.label}>{describe(current, hour)?.label}</Text>
+        {today && (
+          <Text style={styles.detail}>
+            최저 {formatDegrees(today.low)} · 최고 {formatDegrees(today.high)}
+          </Text>
+        )}
+        <Text style={styles.detail}>
+          {fullName(region)} · {source}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: '#faf3ef',
+  },
+  temperature: { fontSize: 38, fontWeight: '300', color: '#101828' },
+  content: { flex: 1, gap: 2 },
+  label: { fontSize: 17, fontWeight: '600', color: '#101828' },
+  detail: { fontSize: 14, color: '#475467' },
+});

@@ -1,5 +1,5 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Keyboard,
@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACCENT } from '../colors';
 import { useNow } from '../useNow';
+import { useStoredData } from '../useStoredData';
 import type { Due } from './due';
 import { DueChips } from './DueChips';
 import { TodoItem } from './TodoItem';
@@ -23,7 +24,7 @@ import { addTodo, listTodos, removeTodo, setTodoDone, updateTodo, type Todo } fr
 export function TodoScreen() {
   const db = useSQLiteContext();
   // undefined는 아직 불러오는 중이라는 뜻이다. 빈 목록([])과 구분한다.
-  const [todos, setTodos] = useState<Todo[]>();
+  const todos = useStoredData('todos', listTodos, '할 일을 불러오지 못했습니다');
   const [draft, setDraft] = useState('');
   const [draftDue, setDraftDue] = useState<Due | null>(null);
   // 창에서 고치는 대상. 'new'는 새로 입력 중인 할 일의 마감일이다.
@@ -33,17 +34,10 @@ export function TodoScreen() {
   const canAdd = draft.trim() !== '';
   const remaining = todos?.filter((todo) => !todo.done).length ?? 0;
 
-  useEffect(() => {
-    listTodos(db)
-      .then(setTodos)
-      .catch(() => Alert.alert('할 일을 불러오지 못했습니다', '앱을 다시 열어 주세요.'));
-  }, [db]);
-
-  // 데이터베이스를 먼저 바꾸고, 바뀐 목록을 다시 읽어 화면에 반영한다.
+  // 데이터베이스가 바뀌면 useStoredData가 목록을 다시 읽어 화면에 반영한다.
   async function save(change: () => Promise<void>) {
     try {
       await change();
-      setTodos(await listTodos(db));
       refreshNow();
       return true;
     } catch {
@@ -90,7 +84,7 @@ export function TodoScreen() {
           value={draft}
           onChangeText={setDraft}
           onSubmitEditing={handleAdd}
-          submitBehavior="submit"
+            submitBehavior="submit"
           returnKeyType="done"
           placeholder="할 일을 입력하세요"
           placeholderTextColor="#667085"
