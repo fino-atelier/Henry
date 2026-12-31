@@ -18,15 +18,23 @@ type Props = {
 };
 
 export function ScheduleSheet({ initialTitle, initialPeriod, onCancel, onDone }: Props) {
-  const [title, setTitle] = useState(initialTitle ?? '');
-  const [period, setPeriod] = useState(initialPeriod);
+  const [start] = useState({ title: initialTitle ?? '', period: initialPeriod });
+  const [title, setTitle] = useState(start.title);
+  const [period, setPeriod] = useState(start.period);
   const [open, setOpen] = useState<string | null>(null);
   const valid = isValid(period);
+  const changed =
+    title !== start.title ||
+    period.startDate !== start.period.startDate ||
+    period.startTime !== start.period.startTime ||
+    period.endDate !== start.period.endDate ||
+    period.endTime !== start.period.endTime;
 
   return (
     <Sheet
       title={initialTitle === undefined ? '새 일정' : '일정 수정'}
       canFinish={title.trim() !== '' && valid}
+      changed={changed}
       onCancel={onCancel}
       onDone={() => onDone(title, period)}
     >

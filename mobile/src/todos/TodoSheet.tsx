@@ -16,12 +16,16 @@ type Props = {
 
 export function TodoSheet({ initialTitle, initialDue, onCancel, onDone }: Props) {
   const editsTitle = initialTitle !== undefined;
-  const [title, setTitle] = useState(initialTitle ?? '');
   // 마감일만 고르러 들어왔을 때는 날짜를 켠 상태로 시작한다.
-  const [due, setDue] = useState<Due | null>(() =>
-    editsTitle ? initialDue : toggleDate(initialDue, true, new Date())
-  );
+  const [start] = useState(() => ({
+    title: initialTitle ?? '',
+    due: editsTitle ? initialDue : toggleDate(initialDue, true, new Date()),
+  }));
+  const [title, setTitle] = useState(start.title);
+  const [due, setDue] = useState<Due | null>(start.due);
   const now = new Date();
+  const changed =
+    title !== start.title || due?.date !== start.due?.date || due?.time !== start.due?.time;
   const canFinish = !editsTitle || title.trim() !== '';
 
   // 키보드가 선택기를 가리지 않게 닫고 나서 바꾼다.
@@ -34,6 +38,7 @@ export function TodoSheet({ initialTitle, initialDue, onCancel, onDone }: Props)
     <Sheet
       title={editsTitle ? '할 일 수정' : '마감일'}
       canFinish={canFinish}
+      changed={changed}
       onCancel={onCancel}
       onDone={() => onDone(due, title)}
     >
