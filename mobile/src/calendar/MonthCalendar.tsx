@@ -19,7 +19,7 @@ type Props = {
   mark: 'dot' | 'hat';
   markLabel: string;
   isMarked: (date: string) => boolean;
-  // 이날보다 뒤의 날짜는 누를 수 없다.
+  // 이날보다 뒤의 날짜는 누를 수 없고, 뒤의 달로도 넘어갈 수 없다.
   lastDate?: string;
   // 화살표나 월 고르기로 달을 옮겼을 때
   onMove: (date: string) => void;
@@ -43,6 +43,12 @@ export function MonthCalendar({
   const [picker, setPicker] = useState<{ view: 'months' | 'years'; year: number } | null>(null);
   const [year, month] = shown.split('-').map(Number);
   const [thisYear, thisMonth] = today.split('-').map(Number);
+
+  const lastMonth = lastDate?.slice(0, 7);
+  const lastYear = lastDate === undefined ? undefined : Number(lastDate.slice(0, 4));
+  const atEnd = picker
+    ? lastYear !== undefined && picker.year >= lastYear
+    : lastMonth !== undefined && shown.slice(0, 7) >= lastMonth;
 
   const choosingYear = picker?.view === 'years';
   const title = picker ? `${picker.year}년` : formatMonth(shown);
@@ -112,9 +118,11 @@ export function MonthCalendar({
               <Text style={styles.arrow}>‹</Text>
             </Pressable>
             <Pressable
-              style={styles.button}
+              style={[styles.button, atEnd && styles.disabled]}
+              disabled={atEnd}
               onPress={() => move(1)}
               accessibilityRole="button"
+              accessibilityState={{ disabled: atEnd }}
               accessibilityLabel={picker ? '다음 해' : '다음 달'}
             >
               <Text style={styles.arrow}>›</Text>
@@ -128,13 +136,17 @@ export function MonthCalendar({
           {MONTHS.map((value) => {
             const isSelected = picker.year === year && value === month;
             const isThisMonth = picker.year === thisYear && value === thisMonth;
+            const disabled =
+              lastMonth !== undefined &&
+              `${picker.year}-${String(value).padStart(2, '0')}` > lastMonth;
             return (
               <Pressable
                 key={value}
-                style={styles.choice}
+                style={[styles.choice, disabled && styles.disabled]}
+                disabled={disabled}
                 onPress={() => jump(goToMonth(shown, picker.year, value, today))}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
+                accessibilityState={{ selected: isSelected, disabled }}
               >
                 <View style={[styles.pill, isSelected && styles.circleSelected]}>
                   <Text
@@ -160,9 +172,11 @@ export function MonthCalendar({
           itemStyle={styles.wheelItem}
           accessibilityLabel="연도"
         >
-          {yearsAround(thisYear).map((value) => (
-            <Picker.Item key={value} label={`${value}년`} value={value} />
-          ))}
+          {yearsAround(thisYear)
+            .filter((value) => lastYear === undefined || value <= lastYear)
+            .map((value) => (
+              <Picker.Item key={value} label={`${value}년`} value={value} />
+            ))}
         </Picker>
       )}
       {picker === null && (
@@ -183,7 +197,7 @@ export function MonthCalendar({
                 return (
                   <Pressable
                     key={date}
-                    style={[styles.day, disabled && styles.dayDisabled]}
+                    style={[styles.day, disabled && styles.disabled]}
                     disabled={disabled}
                     onPress={() => onSelect(date)}
                     accessibilityRole="button"
@@ -251,7 +265,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 3,
   },
-  dayDisabled: { opacity: 0.35 },
+  disabled: { opacity: 0.35 },
   circle: {
     width: 36,
     height: 36,
