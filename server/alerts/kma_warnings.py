@@ -13,7 +13,7 @@ from .zones import ZONES
 
 logger = logging.getLogger(__name__)
 
-SOURCE = "kma_warnings"
+SOURCE = SourceCheck.Source.WARNINGS
 KST = ZoneInfo("Asia/Seoul")
 ROWS = 1000
 # 기상청은 6일 전까지의 자료만 준다.
@@ -73,7 +73,7 @@ def check(now):
         WarningReport.objects.bulk_create(
             new + changed, update_conflicts=True, unique_fields=KEY, update_fields=VALUES
         )
-        SourceCheck.objects.update_or_create(source=SOURCE, defaults={"checked_at": now})
+        SourceCheck.mark(SOURCE, now)
     for report in new:
         if report.zone not in ZONES:
             # 기상청이 구역을 바꾸면 zones.json도 고쳐야 한다.

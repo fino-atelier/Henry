@@ -11,6 +11,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 # 공공데이터포털 인증키. 기상청 API에 쓴다.
 DATA_GO_KR_KEY = os.environ["DATA_GO_KR_KEY"]
+# 지진을 몇 초마다 확인할지. 하루 한도를 모든 서버가 나눠 쓰므로 한 곳에서만 켠다. 0이면 끈다.
+EARTHQUAKE_CHECK_SECONDS = int(os.environ.get("EARTHQUAKE_CHECK_SECONDS") or 0)
 # 오류 화면에 내부 정보가 보이므로 개발할 때만 켠다.
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
@@ -196,6 +198,8 @@ UNFOLD = {
                 "title": "경보",
                 "items": [
                     _menu("기상특보", "thunderstorm", "alerts.warningreport"),
+                    _menu("지진", "earthquake", "alerts.earthquakereport"),
+                    _menu("지진해일", "tsunami", "alerts.tsunamireport"),
                     _menu("자료 확인", "sync", "alerts.sourcecheck"),
                 ],
             },

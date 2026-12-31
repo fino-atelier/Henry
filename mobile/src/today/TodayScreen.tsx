@@ -17,6 +17,8 @@ import { ACCENT } from '../colors';
 import { toDate, toDateString } from '../dates';
 import { getDiary, headline } from '../diaries/diaries';
 import { formatMoods } from '../diaries/moods';
+import { EarthquakeList } from '../earthquakes/EarthquakeList';
+import { EARTHQUAKES_PATH, getMinMagnitude, useEarthquakes } from '../earthquakes/earthquakes';
 import { formatPeriod, includesDate } from '../schedules/period';
 import { listSchedules } from '../schedules/schedules';
 import { TodoItem } from '../todos/TodoItem';
@@ -39,6 +41,8 @@ export function TodayScreen() {
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
   const { data: weather, failed, loading } = useWeather(region?.id, now);
   const warnings = useWarnings(region?.id, now);
+  const { loading: earthquakesLoading, ...earthquakes } = useEarthquakes(EARTHQUAKES_PATH, now);
+  const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
 
   const readSchedules = useCallback((db: SQLiteDatabase) => listSchedules(db, today, today), [today]);
   const readDiary = useCallback((db: SQLiteDatabase) => getDiary(db, today), [today]);
@@ -85,16 +89,17 @@ export function TodayScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.scroll}
         refreshControl={
-          region ? (
-            <RefreshControl
-              tintColor={ACCENT}
-              // 앱으로 돌아와 저절로 받을 때는 표시하지 않는다.
-              refreshing={loading && pulledAt === now}
-              onRefresh={() => setPulledAt(refresh())}
-            />
-          ) : undefined
+          <RefreshControl
+            tintColor={ACCENT}
+            // 앱으로 돌아와 저절로 받을 때는 표시하지 않는다.
+            refreshing={(loading || earthquakesLoading) && pulledAt === now}
+            onRefresh={() => setPulledAt(refresh())}
+          />
         }
       >
+        {minMagnitude !== undefined && (
+          <EarthquakeList {...earthquakes} now={now} minMagnitude={minMagnitude} />
+        )}
         {region && (
           <WarningList {...warnings} now={now} onPress={() => router.navigate('/weather')} />
         )}

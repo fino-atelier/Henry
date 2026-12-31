@@ -1,4 +1,4 @@
-"""공공데이터포털에 있는 기상청 API를 부른다. 날씨와 특보가 함께 쓴다."""
+"""공공데이터포털에 있는 기상청 API를 부른다. 날씨, 특보, 지진이 함께 쓴다."""
 
 import json
 from urllib.error import HTTPError

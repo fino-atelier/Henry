@@ -37,6 +37,8 @@ services:
       DJANGO_DEBUG: "1"
       HENRY_ENVIRONMENT: 개발용
       DJANGO_ADMIN: "1"
+      # 하루 한도(10,000번)를 모든 서버가 나눠 쓴다. 진짜 서버에서 켜면 여기서는 지운다.
+      EARTHQUAKE_CHECK_SECONDS: "15"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env.example을 .env로 복사하고 값을 채우세요}
       DATA_GO_KR_KEY: ${DATA_GO_KR_KEY:?.env에 공공데이터포털 인증키를 넣으세요}
@@ -73,7 +75,7 @@ services:
       db:
         condition: service_healthy
 
-  # 1분마다 기상특보를 확인한다. 코드를 고치면 docker compose restart alerts로 다시 켠다.
+  # 기상특보와 지진을 확인한다. 코드를 고치면 docker compose restart alerts로 다시 켠다.
   alerts:
     build:
       context: ./server

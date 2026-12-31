@@ -1,4 +1,4 @@
-# 1분마다 기상특보를 확인하는 프로그램. 요청을 받지 않으므로 Service가 없다.
+# 기상특보와 지진을 확인하는 프로그램. 요청을 받지 않으므로 Service가 없다.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -33,6 +33,9 @@ spec:
           env: &env
             - name: POSTGRES_HOST
               value: db
+            # 하루 한도를 개발용과 나눠 쓰므로 연습할 때는 끈다. 진짜 서버에서는 15로 켠다.
+            - name: EARTHQUAKE_CHECK_SECONDS
+              value: "0"
           resources: &resources
             requests:
               cpu: 20m

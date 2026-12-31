@@ -3,7 +3,7 @@ from django.utils import timezone
 from unfold.admin import ModelAdmin
 from unfold.decorators import display
 
-from .models import SourceCheck, WarningReport
+from .models import EarthquakeReport, SourceCheck, TsunamiReport, WarningReport
 
 
 class ReadOnlyAdmin(ModelAdmin):
@@ -70,6 +70,32 @@ class WarningReportAdmin(ReadOnlyAdmin):
         return "취소됨" if report.cancelled else ""
 
 
+@admin.register(EarthquakeReport)
+class EarthquakeReportAdmin(ReadOnlyAdmin):
+    list_display = ["occurred_at", "place", "magnitude", "intensity", "type", "issued_at"]
+    list_filter = ["type", "occurred_at"]
+    search_fields = ["place"]
+    search_help_text = "위치로 찾기"
+
+
+@admin.register(TsunamiReport)
+class TsunamiReportAdmin(ReadOnlyAdmin):
+    list_display = ["issued_at", "colored_type", "area", "place", "magnitude"]
+    list_filter = ["type", "issued_at"]
+
+    @display(
+        description="종류",
+        ordering="type",
+        label={
+            TsunamiReport.Type.ADVISORY: "warning",
+            TsunamiReport.Type.WARNING: "danger",
+            TsunamiReport.Type.LIFTED: "success",
+        },
+    )
+    def colored_type(self, report):
+        return report.type, report.get_type_display()
+
+
 @admin.register(SourceCheck)
 class SourceCheckAdmin(ReadOnlyAdmin):
-    list_display = ["source", "checked_at"]
+    list_display = ["source", "checked_at", "interval"]
