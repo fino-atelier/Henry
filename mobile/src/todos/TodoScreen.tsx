@@ -72,6 +72,13 @@ export function TodoScreen() {
     setEditing(null);
   }
 
+  function confirmRemove({ id, title }: Todo) {
+    Alert.alert('이 할 일을 삭제할까요?', title, [
+      { text: '취소', style: 'cancel' },
+      { text: '삭제', style: 'destructive', onPress: () => save(() => removeTodo(db, id)) },
+    ]);
+  }
+
   return (
     <>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
@@ -124,7 +131,7 @@ export function TodoScreen() {
               now={now}
               onEdit={() => openSheet(item)}
               onToggle={() => save(() => setTodoDone(db, item.id, !item.done))}
-              onRemove={() => save(() => removeTodo(db, item.id))}
+              onRemove={() => confirmRemove(item)}
             />
           )}
           ListEmptyComponent={
