@@ -28,6 +28,10 @@
                     {% include "unfold/helpers/messages/error.html" with error=late_message %}
                 {% endif %}
             {% endfor %}
+            {% for auto in auto_off %}
+                {% blocktranslate asvar auto_message %}{{ auto }} 자동 발송이 꺼져 있습니다. 새 통보문이 와도 알림을 보내지 않습니다.{% endblocktranslate %}
+                {% include "unfold/helpers/messages/warning.html" with message=auto_message %}
+            {% endfor %}
             {% for report, areas in tsunamis %}
                 {% blocktranslate asvar tsunami_message with type=report.get_type_display areas=areas|join:", " %}지진해일{{ type }} 발효 중: {{ areas }}{% endblocktranslate %}
                 {% include "unfold/helpers/messages/error.html" with error=tsunami_message %}
