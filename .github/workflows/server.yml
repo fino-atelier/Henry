@@ -29,6 +29,8 @@ jobs:
     env:
       DJANGO_SECRET_KEY: only-for-ci
       DATA_GO_KR_KEY: only-for-ci
+      # 관리자 화면도 검사한다.
+      DJANGO_ADMIN: "1"
       POSTGRES_HOST: localhost
       POSTGRES_PASSWORD: ""
     steps:

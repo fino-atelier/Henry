@@ -75,6 +75,12 @@ class WarningReport(models.Model):
             | Q(pk__in=latest, starts_at__gt=now)
         )
 
+    @classmethod
+    def lifted_between(cls, start, now):
+        """start부터 지금까지 끝난 특보. 단계가 바뀌어 이어지는 특보는 넣지 않는다."""
+        started = cls.objects.filter(cancelled=False).exclude(starts_at__gt=now)
+        return cls.objects.filter(pk__in=_latest(started), ends_at__gt=start, ends_at__lte=now)
+
 
 def _latest(reports):
     """구역과 종류마다 마지막 발표 하나씩."""

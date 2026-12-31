@@ -3,6 +3,9 @@
 import os
 from pathlib import Path
 
+from django.templatetags.static import static
+from django.urls import reverse_lazy
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
@@ -16,12 +19,15 @@ INSTALLED_APPS = [
     "accounts",
     "alerts",
     "weather",
+    # 관리자 화면의 디자인. django.contrib.admin보다 먼저 와야 그 화면을 대신한다.
+    "unfold",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
 ]
 
 MIDDLEWARE = [
@@ -38,12 +44,14 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
+# 관리자 화면은 켠 서버에만 있다. 인터넷이나 Wi-Fi에 여는 서버에서는 켜지 않는다.
+ROOT_URLCONF = "config.urls_admin" if os.environ.get("DJANGO_ADMIN") == "1" else "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -115,11 +123,89 @@ LANGUAGE_CODE = "ko-kr"
 # 화면에 보이는 시간대. DB에는 UTC로 저장된다.
 TIME_ZONE = "Asia/Seoul"
 USE_TZ = True
+# unfold에는 한국어가 없어 따로 번역한다.
+LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = "config.formats"
 
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 # 배포용 이미지를 만들 때 collectstatic이 여기에 모은다.
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+
+
+def _menu(title, icon, model):
+    """볼 권한이 있는 관리자에게만 보이는 메뉴."""
+    app, name = model.split(".")
+    return {
+        "title": title,
+        "icon": icon,
+        "link": reverse_lazy(f"admin:{app}_{name}_changelist"),
+        "permission": lambda request: request.user.has_perm(f"{app}.view_{name}"),
+    }
+
+
+# 관리자 화면의 디자인. 아이콘 이름은 fonts.google.com/icons에서 찾는다.
+UNFOLD = {
+    "SITE_TITLE": "Henry 관리",
+    "SITE_HEADER": "Henry",
+    "SITE_SUBHEADER": "관리 화면",
+    "SITE_URL": None,
+    "SITE_ICON": lambda request: static("henry/icon.svg"),
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "type": "image/svg+xml",
+            "href": lambda request: static("henry/icon.svg"),
+        }
+    ],
+    "LOGIN": {"image": lambda request: static("henry/login.svg")},
+    # 개발용과 배포 연습용은 자료와 계정이 달라, 어느 쪽인지 화면 위에 보여준다.
+    "ENVIRONMENT": [os.environ.get("HENRY_ENVIRONMENT"), "info" if DEBUG else "warning"]
+    if os.environ.get("HENRY_ENVIRONMENT")
+    else None,
+    "DASHBOARD_CALLBACK": "alerts.dashboard.add_summary",
+    "THEME_BASE": "stone",
+    "COLORS": {
+        # 500은 로고의 테라코타, 600은 앱의 강조색(mobile/src/colors.ts)이다.
+        "primary": {
+            "50": "#fdf5f1",
+            "100": "#fae8e0",
+            "200": "#f4d0c1",
+            "300": "#ebb19a",
+            "400": "#e2927a",
+            "500": "#d97757",
+            "600": "#b9512f",
+            "700": "#9a4126",
+            "800": "#7c3521",
+            "900": "#652e1f",
+            "950": "#35170d",
+        },
+    },
+    "SIDEBAR": {
+        "navigation": [
+            {
+                "items": [
+                    {"title": "홈", "icon": "home", "link": reverse_lazy("admin:index")},
+                ],
+            },
+            {
+                "title": "경보",
+                "items": [
+                    _menu("기상특보", "thunderstorm", "alerts.warningreport"),
+                    _menu("자료 확인", "sync", "alerts.sourcecheck"),
+                ],
+            },
+            {
+                "title": "관리자",
+                "items": [
+                    _menu("계정", "person", "accounts.user"),
+                    _menu("권한 그룹", "group", "auth.group"),
+                ],
+            },
+        ],
+    },
 }

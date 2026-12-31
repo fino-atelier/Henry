@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.utils import timezone
+from unfold.admin import ModelAdmin
+from unfold.decorators import display
 
 from .models import SourceCheck, WarningReport
 
 
-class ReadOnlyAdmin(admin.ModelAdmin):
+class ReadOnlyAdmin(ModelAdmin):
     """기상청에서 받은 기록이라 사람이 고치거나 지우지 않는다."""
 
     def has_add_permission(self, request):
@@ -41,15 +43,31 @@ class WarningReportAdmin(ReadOnlyAdmin):
         "issued_at",
         "zone_name",
         "kind",
-        "level",
+        "colored_level",
         "action",
         "starts_at",
         "ends_at",
-        "cancelled",
+        "cancelled_label",
     ]
     list_filter = [InForceFilter, "kind", "level", "action", "issued_at"]
     search_fields = ["zone_name"]
     search_help_text = "구역 이름으로 찾기"
+
+    @display(
+        description="강도",
+        ordering="level",
+        label={
+            WarningReport.Level.ADVISORY: "warning",
+            WarningReport.Level.WARNING: "danger",
+            WarningReport.Level.SEVERE: "danger",
+        },
+    )
+    def colored_level(self, report):
+        return report.level, report.get_level_display()
+
+    @display(description="취소", label={"취소됨": "danger"})
+    def cancelled_label(self, report):
+        return "취소됨" if report.cancelled else ""
 
 
 @admin.register(SourceCheck)

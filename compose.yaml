@@ -26,6 +26,7 @@ services:
       # Expo 로그인 정보. 저장소에 올라가지 않도록 Docker 볼륨에만 둔다.
       - expo_home:/root/.expo
 
+  # 관리자 화면이 있는 서버. 이 Mac에서만 http://localhost:8000/admin 으로 접속한다.
   server:
     build:
       context: ./server
@@ -34,14 +35,38 @@ services:
     init: true
     environment: &server_env
       DJANGO_DEBUG: "1"
-      # 휴대폰은 Mac의 Wi-Fi 주소로 접속한다.
-      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${HOST_IP}
+      HENRY_ENVIRONMENT: 개발용
+      DJANGO_ADMIN: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env.example을 .env로 복사하고 값을 채우세요}
       DATA_GO_KR_KEY: ${DATA_GO_KR_KEY:?.env에 공공데이터포털 인증키를 넣으세요}
       POSTGRES_HOST: db
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env.example을 .env로 복사하고 값을 채우세요}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 휴대폰 앱이 Mac의 Wi-Fi 주소로 접속하는 서버. 같은 Wi-Fi의 다른 기기도 접속할 수 있어
+  # 관리자 화면과 자세한 오류 화면을 끈다.
+  api:
+    build:
+      context: ./server
+      target: dev
+    command: sh -c "python manage.py migrate --check && python manage.py runserver 0.0.0.0:8000"
+    init: true
+    # server가 DB의 표를 다 만들 때까지 다시 시도한다.
+    restart: on-failure
+    environment:
+      <<: *server_env
+      DJANGO_DEBUG: "0"
+      DJANGO_ADMIN: "0"
+      DJANGO_ALLOWED_HOSTS: ${HOST_IP}
+    ports:
+      - "${HOST_IP}:8000:8000"
     volumes:
       - ./server:/app
     depends_on:

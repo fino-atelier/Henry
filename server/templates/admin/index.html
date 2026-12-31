@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+
+{% load humanize static unfold %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static "henry/map.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static "henry/map.js" %}" defer></script>
+{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if warnings %}
+        {% url "admin:alerts_warningreport_changelist" as list_url %}
+        <div class="flex flex-col gap-6 mb-6">
+            {% if warnings.late %}
+                {% include "unfold/helpers/messages/error.html" with error="특보 확인이 늦어지고 있습니다. 아래 숫자는 지금과 다를 수 있습니다." %}
+            {% endif %}
+
+            <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+                {% component "unfold/components/card.html" with title="발효 중인 경보" href=list_url|add:"?state=in_force&level__gte=2" %}
+                    {% component "unfold/components/title.html" %}{{ warnings.warnings }}건{% endcomponent %}
+                {% endcomponent %}
+                {% component "unfold/components/card.html" with title="발효 중인 주의보" href=list_url|add:"?state=in_force&level__exact=1" %}
+                    {% component "unfold/components/title.html" %}{{ warnings.advisories }}건{% endcomponent %}
+                {% endcomponent %}
+                {% component "unfold/components/card.html" with title="곧 발효" href=list_url|add:"?state=upcoming" %}
+                    {% component "unfold/components/title.html" %}{{ warnings.upcoming }}건{% endcomponent %}
+                {% endcomponent %}
+                {% component "unfold/components/card.html" with title="마지막 확인" %}
+                    {% component "unfold/components/title.html" %}{% if warnings.checked_at %}{{ warnings.checked_at|naturaltime }}{% else %}아직 없음{% endif %}{% endcomponent %}
+                {% endcomponent %}
+            </div>
+
+            {% component "unfold/components/card.html" with title="특보 지도" %}
+                {% include "admin/warning_map.html" %}
+            {% endcomponent %}
+
+            {% component "unfold/components/card.html" with title="종류별 발효 현황" %}
+                <table class="w-full -my-2">
+                    <thead class="text-important">
+                        <tr>
+                            <th class="font-semibold py-2 text-start">종류</th>
+                            <th class="font-semibold py-2 text-right w-1/3">경보</th>
+                            <th class="font-semibold py-2 text-right w-1/3">주의보</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in warnings.kinds %}
+                            <tr>
+                                <td class="border-t border-base-200 py-2 dark:border-base-800">
+                                    <a class="text-primary-600 dark:text-primary-500" href="{{ list_url }}?state=in_force&amp;kind__exact={{ row.kind }}">{{ row.label }}</a>
+                                </td>
+                                <td class="border-t border-base-200 py-2 text-right dark:border-base-800">{{ row.warnings }}</td>
+                                <td class="border-t border-base-200 py-2 text-right dark:border-base-800">{{ row.advisories }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td class="border-t border-base-200 py-2 dark:border-base-800" colspan="3">발효 중인 특보가 없습니다.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endcomponent %}
+        </div>
+    {% endif %}
+{% endblock %}
