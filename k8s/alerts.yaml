@@ -33,9 +33,10 @@ spec:
           env: &env
             - name: POSTGRES_HOST
               value: db
-            # 하루 한도를 개발용과 나눠 쓰므로 연습할 때는 끈다. 진짜 서버에서는 15로 켠다.
+            # 하루 한도(10,000번)를 개발용(7,200번)과 나눠 쓰므로 연습할 때는 천천히 확인한다(1,440번).
+            # 진짜 서버에서는 15로 켜고, 개발용과 연습용은 끈다.
             - name: EARTHQUAKE_CHECK_SECONDS
-              value: "0"
+              value: "120"
           resources: &resources
             requests:
               cpu: 20m
