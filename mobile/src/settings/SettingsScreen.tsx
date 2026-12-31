@@ -6,6 +6,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { ACCENT } from '../colors';
 import { removeAllData } from '../database';
+import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
 import { useStoredData } from '../useStoredData';
 import { fullName, getRegion } from '../weather/region';
 
@@ -13,7 +14,16 @@ export function SettingsScreen() {
   const router = useRouter();
   const db = useSQLiteContext();
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
+  const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
   const removing = useRef(false);
+
+  async function chooseMagnitude(magnitude: number) {
+    try {
+      await saveMinMagnitude(db, magnitude);
+    } catch {
+      Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');
+    }
+  }
 
   async function removeAll() {
     if (removing.current) return;
@@ -32,7 +42,7 @@ export function SettingsScreen() {
   function confirmRemoveAll() {
     Alert.alert(
       '모든 데이터를 삭제할까요?',
-      '할 일, 일정, 일기와 고른 지역이 이 휴대폰에서 모두 사라집니다.',
+      '할 일, 일정, 일기와 고른 설정이 이 휴대폰에서 모두 사라집니다.',
       [
         { text: '취소', style: 'cancel' },
         {
@@ -68,6 +78,32 @@ export function SettingsScreen() {
         </Pressable>
       </Section>
 
+      <Section title="지진">
+        <Text style={styles.note}>
+          고른 규모 이상의 국내 지진을 하루 동안 오늘 화면에 보여드려요. 지진해일 특보는 규모와
+          관계없이 보여드려요. 긴급재난문자를 대신하지 않으니 재난문자를 켜 두세요.
+        </Text>
+        <View style={styles.choices} accessibilityRole="radiogroup">
+          {MAGNITUDES.map((magnitude) => {
+            const selected = magnitude === minMagnitude;
+            return (
+              <Pressable
+                key={magnitude}
+                style={[styles.choice, selected && styles.choiceSelected]}
+                onPress={() => chooseMagnitude(magnitude)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                accessibilityLabel={`규모 ${magnitude.toFixed(1)} 이상`}
+              >
+                <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>
+                  {magnitude.toFixed(1)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Section>
+
       <Section title="데이터">
         <Text style={styles.note}>
           할 일, 일정, 일기는 이 휴대폰에만 저장됩니다. Henry 서버로 보내지 않습니다.
@@ -83,7 +119,7 @@ export function SettingsScreen() {
           <Text style={styles.value}>{Constants.expoConfig?.version}</Text>
         </View>
         <View style={styles.row} accessible>
-          <Text style={styles.label}>날씨 자료</Text>
+          <Text style={styles.label}>날씨, 지진 자료</Text>
           <Text style={styles.value}>기상청</Text>
         </View>
       </Section>
@@ -118,6 +154,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },
+  choices: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  choice: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#d0d5dd',
+    borderRadius: 10,
+  },
+  choiceSelected: { borderColor: ACCENT, backgroundColor: ACCENT },
+  choiceText: { fontSize: 17, color: '#101828' },
+  choiceTextSelected: { fontWeight: '700', color: '#fff' },
   label: { fontSize: 17, color: '#101828' },
   value: { fontSize: 17, color: '#667085' },
   link: { flexShrink: 1, textAlign: 'right', fontSize: 17, color: ACCENT },
