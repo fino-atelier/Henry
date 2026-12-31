@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from django.db import OperationalError
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 
 class LiveTests(SimpleTestCase):
@@ -31,6 +31,12 @@ class ReadyTests(TestCase):
 
 
 class AdminTests(TestCase):
+    @override_settings(ROOT_URLCONF="config.urls")
+    def test_missing_unless_turned_on(self):
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+        self.assertEqual(self.client.get("/admin/login/").status_code, 404)
+        self.assertEqual(self.client.get("/healthz").status_code, 200)
+
     def test_requires_login(self):
         response = self.client.get("/admin/")
         self.assertRedirects(response, "/admin/login/?next=/admin/")

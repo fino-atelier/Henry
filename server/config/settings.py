@@ -38,7 +38,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "config.urls"
+# 관리자 화면은 켠 서버에만 있다. 인터넷이나 Wi-Fi에 여는 서버에서는 켜지 않는다.
+ROOT_URLCONF = "config.urls_admin" if os.environ.get("DJANGO_ADMIN") == "1" else "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
 TEMPLATES = [
