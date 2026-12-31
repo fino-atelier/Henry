@@ -82,7 +82,7 @@ class WeatherTests(TestCase):
                 ],
             },
         )
-        patcher = patch("weather.kma.urlopen", self.kma)
+        patcher = patch("config.data_go_kr.urlopen", self.kma)
         patcher.start()
         self.addCleanup(patcher.stop)
 
