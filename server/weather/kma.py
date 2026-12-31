@@ -4,26 +4,21 @@
 get_weather와 같은 값을 돌려주는 파일을 하나 더 만든다.
 """
 
-import json
 import logging
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
-from urllib.error import HTTPError
-from urllib.parse import urlencode
-from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 import prometheus_client
-from django.conf import settings
 from django.core.cache import cache
+
+from config import data_go_kr
 
 from .regions import Region
 
 logger = logging.getLogger(__name__)
 
 KST = ZoneInfo("Asia/Seoul")
-BASE_URL = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/"
-TIMEOUT_SECONDS = 5
 # 정시에 발표한 자료는 10분 뒤부터 받을 수 있다.
 PUBLISH_DELAY = timedelta(minutes=10)
 FORECAST_HOURS = (2, 5, 8, 11, 14, 17, 20, 23)
@@ -52,10 +47,6 @@ PRECIPITATION = {
 
 class WeatherUnavailable(Exception):
     """기상청에서 날씨를 받지 못했고, 대신 보여줄 최근 자료도 없다."""
-
-
-class _NotPublished(Exception):
-    """아직 발표되지 않은 시각의 자료를 요청했다."""
 
 
 def get_weather(region: Region, now: datetime) -> dict:
@@ -101,14 +92,14 @@ def _latest(operation, times, region):
             continue
         try:
             items = _fetch(operation, time, region)
-        except _NotPublished:
+        except data_go_kr.NoData:
             CALLS.labels("not_published").inc()
             continue
-        except (OSError, ValueError, KeyError, TypeError) as error:
+        except data_go_kr.ERRORS as error:
             # 연결이 안 되면 더 요청하지 않고, 저장해 둔 이전 자료만 찾는다.
             reachable = False
             CALLS.labels("error").inc()
-            logger.warning("기상청 %s 요청 실패: %s", operation, _describe(error))
+            logger.warning("기상청 %s 요청 실패: %s", operation, data_go_kr.describe(error))
             continue
         CALLS.labels("ok").inc()
         cache.set(key, items, 24 * 60 * 60)
@@ -116,43 +107,16 @@ def _latest(operation, times, region):
     raise WeatherUnavailable
 
 
-def _describe(error):
-    # 응답이나 주소에 인증키가 섞여 있을 수 있어 정해진 정보만 남긴다.
-    if isinstance(error, HTTPError):
-        return f"HTTP {error.code}"
-    if isinstance(error, _ApiError):
-        return f"코드 {error.code}"
-    return type(error).__name__
-
-
-class _ApiError(ValueError):
-    def __init__(self, code):
-        super().__init__(code)
-        self.code = code
-
-
 def _fetch(operation, time, region):
-    query = urlencode(
-        {
-            "serviceKey": settings.DATA_GO_KR_KEY,
-            "dataType": "JSON",
-            "pageNo": 1,
-            "numOfRows": 2000,
-            "base_date": f"{time:%Y%m%d}",
-            "base_time": f"{time:%H%M}",
-            "nx": region.nx,
-            "ny": region.ny,
-        }
+    body = data_go_kr.fetch(
+        f"VilageFcstInfoService_2.0/{operation}",
+        rows=2000,
+        base_date=f"{time:%Y%m%d}",
+        base_time=f"{time:%H%M}",
+        nx=region.nx,
+        ny=region.ny,
     )
-    with urlopen(f"{BASE_URL}{operation}?{query}", timeout=TIMEOUT_SECONDS) as reply:  # noqa: S310
-        response = json.load(reply)["response"]
-    code = response["header"]["resultCode"]
-    # 03: 자료 없음, 10: 아직 오지 않은 발표 시각
-    if code in ("03", "10"):
-        raise _NotPublished
-    if code != "00":
-        raise _ApiError(code)
-    return response["body"]["items"]["item"]
+    return body["items"]["item"]
 
 
 def _number(value):

@@ -32,7 +32,7 @@ services:
       target: dev
     command: sh -c "python manage.py migrate && python manage.py createcachetable && python manage.py runserver 0.0.0.0:8000"
     init: true
-    environment:
+    environment: &server_env
       DJANGO_DEBUG: "1"
       # 휴대폰은 Mac의 Wi-Fi 주소로 접속한다.
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${HOST_IP}
@@ -42,6 +42,22 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env.example을 .env로 복사하고 값을 채우세요}
     ports:
       - "8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 1분마다 기상특보를 확인한다. 코드를 고치면 docker compose restart alerts로 다시 켠다.
+  alerts:
+    build:
+      context: ./server
+      target: dev
+    command: sh -c "python manage.py migrate --check && python manage.py watch_alerts"
+    init: true
+    # server가 DB의 표를 다 만들 때까지 다시 시도한다.
+    restart: on-failure
+    environment: *server_env
     volumes:
       - ./server:/app
     depends_on:

@@ -7,6 +7,7 @@ resources:
   - db.yaml
   - migrate.yaml
   - server.yaml
+  - alerts.yaml
   - logs-access.yaml
 images:
   - name: henry-server

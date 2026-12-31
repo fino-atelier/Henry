@@ -27,7 +27,7 @@
         "name": "app",
         "label": "어디",
         "type": "custom",
-        "query": "전체 : .+, 서버 : server, 데이터베이스 : db, DB 구조 변경 : migrate",
+        "query": "전체 : .+, 서버 : server, 특보 확인 : alerts, 데이터베이스 : db, DB 구조 변경 : migrate",
         "options": [
           {
             "selected": true,
