@@ -1,0 +1,70 @@
+<div class="warning-map">
+    <nav class="warning-map-kinds" aria-label="특보 종류">
+        <a href="?" {% if not map.kind %}aria-current="true"{% endif %}>전체</a>
+        {% for value, label in map.kinds %}
+            <a href="?kind={{ value }}" {% if map.kind == value %}aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    <ul class="warning-map-legend">
+        {% for state, label, count in map.legend %}
+            <li>
+                <svg width="28" height="18" aria-hidden="true"><rect width="28" height="18" rx="3" fill="url(#hatch-{{ state }})"/></svg>
+                {{ label }} {{ count }}곳
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="warning-map-canvas">
+        <svg viewBox="0 0 {{ map.width }} {{ map.height }}" role="group" aria-label="특보구역 지도">
+            <defs>
+                {# 색만으로 구분하지 않도록 상태마다 빗금의 굵기와 방향이 다르다. #}
+                <pattern id="hatch-warning" class="map-warning" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="7" height="7" opacity=".35"/><rect width="4.5" height="7"/>
+                </pattern>
+                <pattern id="hatch-advisory" class="map-advisory" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="7" height="7" opacity=".25"/><rect width="2.2" height="7"/>
+                </pattern>
+                <pattern id="hatch-upcoming" class="map-upcoming" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                    <rect width="7" height="7" opacity=".2"/><rect width="2.2" height="7"/>
+                </pattern>
+                {# 다른 색 위에 겹칠 때는 아래 색이 섞여 보이지 않게 줄만 드문드문 긋는다. #}
+                <pattern id="hatch-upcoming-over" class="map-upcoming" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                    <rect width="2.4" height="16"/>
+                </pattern>
+                <pattern id="hatch-lifted" class="map-lifted" width="7" height="7" patternUnits="userSpaceOnUse">
+                    <rect width="7" height="7" opacity=".2"/><rect width="7" height="2"/>
+                </pattern>
+            </defs>
+            <g class="map-land">
+                {% for zone in map.zones %}
+                    {% if zone.lines %}
+                        <a href="{% url "admin:alerts_warningreport_changelist" %}?zone__exact={{ zone.code }}" aria-label="{{ zone.name }}: {{ zone.lines|join:", " }}">
+                            <path id="{{ zone.code }}" d="{{ zone.shape }}" data-name="{{ zone.name }}" data-lines="{{ zone.lines|join:"|" }}"/>
+                        </a>
+                    {% else %}
+                        <path d="{{ zone.shape }}" data-name="{{ zone.name }}" data-lines="특보 없음"/>
+                    {% endif %}
+                {% endfor %}
+            </g>
+            <g class="map-fills">
+                {% for zone in map.zones %}
+                    {% if zone.fill %}<use href="#{{ zone.code }}" fill="url(#hatch-{{ zone.fill }})"/>{% endif %}
+                    {% if zone.upcoming %}<use href="#{{ zone.code }}" fill="url(#hatch-upcoming{% if zone.fill %}-over{% endif %})"/>{% endif %}
+                {% endfor %}
+            </g>
+            <g class="map-borders">
+                {% for border in map.borders %}<path d="{{ border }}"/>{% endfor %}
+            </g>
+        </svg>
+        <div class="warning-map-tip" hidden></div>
+    </div>
+
+    <p class="warning-map-note">
+        구역에 마우스를 올리면 특보가 보이고, 누르면 그 구역의 기록이 열립니다.
+        해제는 최근 {{ map.lifted_hours }}시간만 표시합니다. 바다의 특보는 없습니다.<br>
+        특보: 기상청 · 경계: 통계청 SGIS(공공누리 제1유형), 가공
+        <a href="https://github.com/vuski/admdongkor" rel="noreferrer">vuski/admdongkor</a>(CC BY 4.0)를 단순하게 고침 ·
+        고도: <a href="https://registry.opendata.aws/terrain-tiles/" rel="noreferrer">Terrain Tiles</a>
+    </p>
+</div>
