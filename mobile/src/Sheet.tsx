@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import {
-  KeyboardAvoidingView,
+  Alert,
   Modal,
-  Pressable,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,48 +20,67 @@ import { PrivacyCover } from './PrivacyCover';
 type Props = {
   title: string;
   canFinish: boolean;
+  // 연 뒤로 내용을 바꿨는지. 바꿨으면 닫기 전에 확인한다.
+  changed: boolean;
   onCancel: () => void;
   onDone: () => void;
   children: ReactNode;
 };
 
-// 화면 아래에서 올라오는 입력 창. 취소와 완료 버튼이 위에 있다.
-export function Sheet({ title, canFinish, onCancel, onDone, children }: Props) {
+// 화면 아래에서 올라오는 입력 창. 취소를 누르거나, iPhone에서는 쓸어내려 닫는다.
+export function Sheet({ title, canFinish, changed, onCancel, onDone, children }: Props) {
+  function close() {
+    if (!changed) {
+      onCancel();
+      return;
+    }
+    Alert.alert('바꾼 내용을 버릴까요?', '아직 저장하지 않았습니다.', [
+      { text: '계속 쓰기', style: 'cancel' },
+      { text: '버리기', style: 'destructive', onPress: onCancel },
+    ]);
+  }
+
   return (
-    <Modal transparent animationType="slide" onRequestClose={onCancel}>
+    <Modal
+      animationType="slide"
+      presentationStyle="pageSheet"
+      // false여도 쓸어내리면 창은 제자리로 돌아오고 onRequestClose가 불린다.
+      allowSwipeDismissal={!changed}
+      onRequestClose={close}
+    >
+      {/* iPhone은 창 뒤가 검게 바뀌어 위쪽 시계가 밝아야 보인다. */}
+      {Platform.OS === 'ios' && <StatusBar style="light" />}
       <SafeAreaProvider>
-        <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
-          <Pressable
-            style={styles.outside}
-            onPress={onCancel}
-            accessibilityRole="button"
-            accessibilityLabel="닫기"
-          />
-          <SafeAreaView edges={['bottom']} style={styles.sheet}>
-            <View style={styles.header}>
-              <Button style={styles.action} onPress={onCancel} accessibilityRole="button">
-                <Text style={styles.cancel}>취소</Text>
-              </Button>
-              <Text style={styles.heading} accessibilityRole="header">
-                {title}
-              </Text>
-              <Button
-                style={[styles.action, !canFinish && styles.disabled]}
-                onPress={onDone}
-                disabled={!canFinish}
-                accessibilityRole="button"
-              >
-                <Text style={styles.done}>완료</Text>
-              </Button>
-            </View>
-            <ScrollView alwaysBounceVertical={false} keyboardShouldPersistTaps="handled">
-              {children}
-            </ScrollView>
-          </SafeAreaView>
-        </KeyboardAvoidingView>
+        <SafeAreaView style={styles.sheet}>
+          <View style={styles.header}>
+            <Button style={styles.action} onPress={close} accessibilityRole="button">
+              <Text style={styles.cancel}>취소</Text>
+            </Button>
+            <Text style={styles.heading} accessibilityRole="header">
+              {title}
+            </Text>
+            <Button
+              style={[styles.action, styles.right, !canFinish && styles.disabled]}
+              onPress={onDone}
+              disabled={!canFinish}
+              accessibilityRole="button"
+            >
+              <Text style={styles.done}>완료</Text>
+            </Button>
+          </View>
+          <ScrollView
+            style={styles.body}
+            contentContainerStyle={styles.content}
+            alwaysBounceVertical={false}
+            automaticallyAdjustKeyboardInsets
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        </SafeAreaView>
       </SafeAreaProvider>
       {/* Modal은 앱 화면 위에 따로 뜨므로 이 안에서도 가려야 한다. */}
-      <PrivacyCover />
+      <PrivacyCover overSheet />
     </Modal>
   );
 }
@@ -77,18 +97,19 @@ export function SheetInput(props: TextInputProps) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 24, 40, 0.4)' },
-  outside: { flex: 1, minHeight: 60 },
-  sheet: {
-    flexShrink: 1,
+  sheet: { flex: 1, backgroundColor: '#fff' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
     paddingHorizontal: 20,
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
   },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  body: { flex: 1 },
+  content: { paddingTop: 8, paddingHorizontal: 20, paddingBottom: 20 },
   heading: { fontSize: 17, fontWeight: '600', color: '#101828' },
   action: { minWidth: 44, minHeight: 52, justifyContent: 'center' },
+  right: { alignItems: 'flex-end' },
   cancel: { fontSize: 17, color: '#475467' },
   done: { fontSize: 17, fontWeight: '600', color: ACCENT },
   disabled: { opacity: 0.4 },
