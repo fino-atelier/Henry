@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
 
-{% load humanize static unfold %}
+{% load humanize i18n static unfold %}
 
 {% block title %}{{ title }} | {{ site_title }}{% endblock %}
 
@@ -22,9 +22,16 @@
     {% if warnings %}
         {% url "admin:alerts_warningreport_changelist" as list_url %}
         <div class="flex flex-col gap-6 mb-6">
-            {% if warnings.late %}
-                {% include "unfold/helpers/messages/error.html" with error="특보 확인이 늦어지고 있습니다. 아래 숫자는 지금과 다를 수 있습니다." %}
-            {% endif %}
+            {% for check in checks %}
+                {% if check.state == "late" %}
+                    {% blocktranslate asvar late_message with label=check.label %}{{ label }} 확인이 늦어지고 있습니다. 아래 내용은 지금과 다를 수 있습니다.{% endblocktranslate %}
+                    {% include "unfold/helpers/messages/error.html" with error=late_message %}
+                {% endif %}
+            {% endfor %}
+            {% for report, areas in tsunamis %}
+                {% blocktranslate asvar tsunami_message with type=report.get_type_display areas=areas|join:", " %}지진해일{{ type }} 발효 중: {{ areas }}{% endblocktranslate %}
+                {% include "unfold/helpers/messages/error.html" with error=tsunami_message %}
+            {% endfor %}
 
             <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
                 {% component "unfold/components/card.html" with title="발효 중인 경보" href=list_url|add:"?state=in_force&level__gte=2" %}
@@ -36,9 +43,12 @@
                 {% component "unfold/components/card.html" with title="곧 발효" href=list_url|add:"?state=upcoming" %}
                     {% component "unfold/components/title.html" %}{{ warnings.upcoming }}건{% endcomponent %}
                 {% endcomponent %}
-                {% component "unfold/components/card.html" with title="마지막 확인" %}
-                    {% component "unfold/components/title.html" %}{% if warnings.checked_at %}{{ warnings.checked_at|naturaltime }}{% else %}아직 없음{% endif %}{% endcomponent %}
-                {% endcomponent %}
+                {% if earthquakes is not None %}
+                    {% url "admin:alerts_earthquakereport_changelist" as earthquake_url %}
+                    {% component "unfold/components/card.html" with title="하루 동안 국내 지진" href=earthquake_url %}
+                        {% component "unfold/components/title.html" %}{{ earthquakes|length }}건{% endcomponent %}
+                    {% endcomponent %}
+                {% endif %}
             </div>
 
             {% component "unfold/components/card.html" with title="특보 지도" %}
@@ -66,6 +76,28 @@
                         {% empty %}
                             <tr>
                                 <td class="border-t border-base-200 py-2 dark:border-base-800" colspan="3">발효 중인 특보가 없습니다.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endcomponent %}
+
+            {% component "unfold/components/card.html" with title="자료 확인" %}
+                <table class="w-full -my-2">
+                    <tbody>
+                        {% for check in checks %}
+                            <tr>
+                                <td class="{% if not forloop.first %}border-t border-base-200 dark:border-base-800{% endif %} py-2">{{ check.label }}</td>
+                                <td class="{% if not forloop.first %}border-t border-base-200 dark:border-base-800{% endif %} py-2 text-right">
+                                    {% if check.state != "off" %}{{ check.checked_at|naturaltime|default:"아직 없음" }}{% endif %}
+                                    {% if check.state == "ok" %}
+                                        {% include "unfold/helpers/label.html" with text="정상" type="success" %}
+                                    {% elif check.state == "late" %}
+                                        {% include "unfold/helpers/label.html" with text="늦음" type="danger" %}
+                                    {% else %}
+                                        {% include "unfold/helpers/label.html" with text="이 서버에서는 꺼짐" type="warning" %}
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>

@@ -56,7 +56,6 @@ class DashboardTests(TestCase):
             summary["kinds"],
             [{"kind": "cold_wave", "warnings": 2, "advisories": 1, "label": "한파"}],
         )
-        self.assertFalse(summary["late"])
 
     def test_card_links_show_the_same_reports(self):
         self.report("A")
@@ -75,11 +74,21 @@ class DashboardTests(TestCase):
                 response = self.client.get(f"{url}?{query}")
                 self.assertEqual(response.context["cl"].result_count, count)
 
-    def test_says_when_checks_are_late_or_never_happened(self):
-        self.assertTrue(self.summary()["late"])
-        self.checked(6)
-        self.assertTrue(self.summary()["late"])
-        self.assertContains(self.client.get("/admin/"), "특보 확인이 늦어지고 있습니다")
+    def states(self):
+        return [check["state"] for check in self.client.get("/admin/").context["checks"]]
+
+    def test_says_when_checks_are_late_or_turned_off(self):
+        self.assertEqual(self.states(), ["late"] * 3)
+        self.checked(1)
+        SourceCheck.objects.create(source=SourceCheck.Source.EARTHQUAKES, interval=0)
+        SourceCheck.objects.create(
+            source=SourceCheck.Source.TSUNAMIS, checked_at=self.now - timedelta(minutes=6)
+        )
+        self.assertEqual(self.states(), ["ok", "off", "late"])
+        response = self.client.get("/admin/")
+        self.assertContains(response, "지진해일 확인이 늦어지고 있습니다")
+        self.assertNotContains(response, "기상특보 확인이 늦어지고 있습니다")
+        self.assertContains(response, "이 서버에서는 꺼짐")
 
     def test_hides_what_the_user_may_not_see(self):
         self.client.force_login(get_user_model().objects.create_user("limited", is_staff=True))
@@ -103,6 +112,8 @@ class DashboardTests(TestCase):
             "alerts/warningreport/",
             f"alerts/warningreport/{report.pk}/change/",
             "alerts/sourcecheck/",
+            "alerts/earthquakereport/",
+            "alerts/tsunamireport/",
             "accounts/user/",
             "accounts/user/add/",
             f"accounts/user/{self.user.pk}/change/",

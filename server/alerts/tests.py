@@ -12,7 +12,7 @@ from django.utils import timezone
 from weather.regions import REGIONS
 
 from . import kma_warnings
-from .management.commands.watch_alerts import check_warnings
+from .management.commands.watch_alerts import run_check
 from .models import SourceCheck, WarningReport
 from .zones import ZONES, ZONES_BY_REGION
 
@@ -131,12 +131,12 @@ class WarningTests(TestCase):
     def test_no_data_counts_as_checked_but_failure_does_not(self):
         self.error = URLError("down")
         with self.assertLogs("alerts.management.commands.watch_alerts", "WARNING") as logs:
-            check_warnings()
+            run_check(SourceCheck.Source.WARNINGS)
         self.assertNotIn(FAKE_KEY, "".join(logs.output))
         self.assertFalse(SourceCheck.objects.exists())
 
         self.error = None
-        check_warnings()
+        run_check(SourceCheck.Source.WARNINGS)
         self.assertTrue(SourceCheck.objects.exists())
 
 
