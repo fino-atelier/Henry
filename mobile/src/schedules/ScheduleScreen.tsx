@@ -1,8 +1,9 @@
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../Button';
 import { monthWeeks } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
@@ -77,9 +78,9 @@ export function ScheduleScreen() {
         <Text style={styles.heading} accessibilityRole="header">
           일정
         </Text>
-        <Pressable style={styles.add} onPress={() => setEditing('new')} accessibilityRole="button">
+        <Button style={styles.add} onPress={() => setEditing('new')} accessibilityRole="button">
           <Text style={styles.addText}>새 일정</Text>
-        </Pressable>
+        </Button>
       </View>
 
       <FlatList
@@ -110,22 +111,22 @@ export function ScheduleScreen() {
               <Text style={styles.title}>{item.title}</Text>
               <Text style={styles.period}>{formatPeriod(item.period, now)}</Text>
             </View>
-            <Pressable
+            <Button
               style={styles.action}
               onPress={() => setEditing(item)}
               accessibilityRole="button"
               accessibilityLabel={`${item.title} 수정`}
             >
               <Text style={styles.edit}>수정</Text>
-            </Pressable>
-            <Pressable
+            </Button>
+            <Button
               style={styles.action}
               onPress={() => confirmRemove(item)}
               accessibilityRole="button"
               accessibilityLabel={`${item.title} 삭제`}
             >
               <Text style={styles.remove}>삭제</Text>
-            </Pressable>
+            </Button>
           </View>
         )}
         ListEmptyComponent={
@@ -166,6 +167,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },

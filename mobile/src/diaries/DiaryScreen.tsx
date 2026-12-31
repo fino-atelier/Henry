@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../Button';
 import { monthWeeks } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
@@ -47,13 +48,13 @@ export function DiaryScreen() {
         <Text style={styles.heading} accessibilityRole="header">
           일기
         </Text>
-        <Pressable
+        <Button
           style={styles.add}
           onPress={() => router.navigate(`/diary/${today}`)}
           accessibilityRole="button"
         >
           <Text style={styles.addText}>오늘 일기</Text>
-        </Pressable>
+        </Button>
       </View>
 
       <TextInput
@@ -106,14 +107,14 @@ function DiaryRow({ diary, now, onPress }: { diary: Diary; now: Date; onPress: (
   const text = headline(diary);
 
   return (
-    <Pressable style={styles.row} onPress={onPress} accessibilityRole="button">
+    <Button style={styles.row} onPress={onPress} accessibilityRole="button">
       <Text style={styles.detail}>{moods ? `${date} · ${moods}` : date}</Text>
       {text !== '' && (
         <Text style={styles.title} numberOfLines={1}>
           {text}
         </Text>
       )}
-    </Pressable>
+    </Button>
   );
 }
 

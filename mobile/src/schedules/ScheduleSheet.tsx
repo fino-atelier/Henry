@@ -1,7 +1,8 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, formatTime, toDate } from '../dates';
 import { Picker, ToggleRow } from '../DateTimeFields';
@@ -102,7 +103,7 @@ function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
       <View style={styles.row}>
         <Text style={styles.label}>{label}</Text>
         {fields.map(({ mode, text }) => (
-          <Pressable
+          <Button
             key={mode}
             style={styles.field}
             onPress={() => press(mode)}
@@ -111,7 +112,7 @@ function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
             accessibilityState={{ expanded: opened?.mode === mode }}
           >
             <Text style={[styles.fieldText, opened?.mode === mode && styles.fieldOpen]}>{text}</Text>
-          </Pressable>
+          </Button>
         ))}
       </View>
       {opened && <Picker key={opened.mode} mode={opened.mode} value={value} onPick={onPick} />}

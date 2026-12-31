@@ -1,6 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDue, isOverdue } from './due';
 import type { Todo } from './todos';
@@ -24,7 +26,7 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
       entering={FadeIn.duration(200)}
       exiting={FadeOut.duration(150)}
     >
-      <Pressable
+      <Button
         style={styles.main}
         onPress={onToggle}
         accessibilityRole="checkbox"
@@ -33,35 +35,40 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
       >
         <View style={[styles.box, todo.done && styles.boxDone]}>
           {todo.done && (
-            <Animated.Text entering={ZoomIn.duration(150)} style={styles.check}>
-              ✓
-            </Animated.Text>
+            <Animated.View entering={ZoomIn.duration(150)}>
+              <SymbolView
+                name={{ ios: 'checkmark', android: 'check' }}
+                size={14}
+                weight="bold"
+                tintColor="#fff"
+              />
+            </Animated.View>
           )}
         </View>
         <View style={styles.content}>
           <Text style={[styles.title, todo.done && styles.titleDone]}>{todo.title}</Text>
           {dueText && <Text style={[styles.due, overdue && styles.overdue]}>{dueText}</Text>}
         </View>
-      </Pressable>
+      </Button>
       {onEdit && (
-        <Pressable
+        <Button
           style={styles.action}
           onPress={onEdit}
           accessibilityRole="button"
           accessibilityLabel={`${todo.title} 수정`}
         >
           <Text style={styles.edit}>수정</Text>
-        </Pressable>
+        </Button>
       )}
       {onRemove && (
-        <Pressable
+        <Button
           style={styles.action}
           onPress={onRemove}
           accessibilityRole="button"
           accessibilityLabel={`${todo.title} 삭제`}
         >
           <Text style={styles.remove}>삭제</Text>
-        </Pressable>
+        </Button>
       )}
     </Animated.View>
   );
@@ -71,6 +78,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    // 수정하려다 삭제를 누르지 않게 버튼 사이를 띄운다.
+    gap: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },
@@ -85,7 +94,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxDone: { backgroundColor: ACCENT, borderColor: ACCENT },
-  check: { color: '#fff', fontSize: 14, fontWeight: '700' },
   content: { flex: 1, gap: 4 },
   title: { fontSize: 17, color: '#101828' },
   titleDone: { color: '#667085', textDecorationLine: 'line-through' },

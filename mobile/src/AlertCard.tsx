@@ -1,5 +1,7 @@
 import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from './Button';
 
 // 관리자 지도와 같은 뜻의 색이다. 경보는 빨강, 주의보는 테라코타, 아직 발효 전이면 노랑.
 const TONES = {
@@ -19,7 +21,7 @@ type Props = {
 export function AlertCard({ tone, title, detail, onPress, hint }: Props) {
   const { color, backgroundColor } = TONES[tone];
   return (
-    <Pressable
+    <Button
       style={[styles.card, { backgroundColor, borderColor: color }]}
       disabled={!onPress}
       onPress={onPress}
@@ -36,7 +38,7 @@ export function AlertCard({ tone, title, detail, onPress, hint }: Props) {
         <Text style={[styles.title, { color }]}>{title}</Text>
         <Text style={styles.detail}>{detail}</Text>
       </View>
-    </Pressable>
+    </Button>
   );
 }
 

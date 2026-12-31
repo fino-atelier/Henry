@@ -4,7 +4,6 @@ import { SymbolView } from 'expo-symbols';
 import { useCallback, useState, type ReactNode } from 'react';
 import {
   Alert,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { toDate, toDateString } from '../dates';
 import { getDiary, headline } from '../diaries/diaries';
@@ -70,7 +70,7 @@ export function TodayScreen() {
         <Text style={styles.heading} accessibilityRole="header">
           오늘
         </Text>
-        <Pressable
+        <Button
           style={styles.settings}
           onPress={() => router.navigate('/settings')}
           accessibilityRole="button"
@@ -81,7 +81,7 @@ export function TodayScreen() {
             size={26}
             tintColor="#475467"
           />
-        </Pressable>
+        </Button>
       </View>
       <Text style={styles.date}>{date}</Text>
 
@@ -131,7 +131,7 @@ export function TodayScreen() {
 
         <Section title="일기" onPress={() => router.navigate('/diaries')}>
           {diary !== undefined && (
-            <Pressable
+            <Button
               style={styles.row}
               onPress={() => router.navigate(`/diary/${today}`)}
               accessibilityRole="button"
@@ -150,7 +150,7 @@ export function TodayScreen() {
               ) : (
                 <Text style={styles.write}>오늘 하루를 기록해 보세요!</Text>
               )}
-            </Pressable>
+            </Button>
           )}
         </Section>
       </ScrollView>
@@ -163,15 +163,20 @@ type SectionProps = { title: string; onPress: () => void; children: ReactNode };
 function Section({ title, onPress, children }: SectionProps) {
   return (
     <View style={styles.section}>
-      <Pressable
-        style={styles.sectionHeader}
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={`${title} 모두 보기`}
-      >
-        <Text style={styles.sectionTitle}>{title}</Text>
-        <Text style={styles.more}>모두 보기</Text>
-      </Pressable>
+      {/* 줄 전체를 누를 수 있지만, VoiceOver는 제목과 버튼을 따로 읽는다. */}
+      <Button style={styles.sectionHeader} onPress={onPress} accessible={false}>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          {title}
+        </Text>
+        <Button
+          style={styles.more}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`${title} 모두 보기`}
+        >
+          <Text style={styles.moreText}>모두 보기</Text>
+        </Button>
+      </Button>
       {children}
     </View>
   );
@@ -198,7 +203,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   sectionTitle: { fontSize: 20, fontWeight: '700', color: '#101828' },
-  more: { fontSize: 15, color: ACCENT },
+  more: { minHeight: 44, justifyContent: 'center' },
+  moreText: { fontSize: 15, color: ACCENT },
   row: {
     gap: 4,
     paddingVertical: 14,

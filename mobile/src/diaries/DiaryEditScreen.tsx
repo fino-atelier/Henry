@@ -7,7 +7,6 @@ import {
   AppState,
   Keyboard,
   KeyboardAvoidingView,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +14,7 @@ import {
   type TextInputInstance,
 } from 'react-native';
 
+import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, toDate, toDateString } from '../dates';
 import { getDiary, type Diary } from './diaries';
@@ -117,13 +117,13 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
           headerRight:
             typing || written
               ? () => (
-                  <Pressable
+                  <Button
                     style={styles.action}
                     onPress={typing ? Keyboard.dismiss : confirmRemove}
                     accessibilityRole="button"
                   >
                     <Text style={styles.actionText}>{typing ? '완료' : '삭제'}</Text>
-                  </Pressable>
+                  </Button>
                 )
               : undefined,
         }}

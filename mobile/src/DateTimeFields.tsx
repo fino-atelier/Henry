@@ -1,6 +1,7 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Button } from './Button';
 import { ACCENT } from './colors';
 
 type ToggleRowProps = {
@@ -32,7 +33,7 @@ export function Picker({ mode, value, onPick }: PickerProps) {
   // Android의 선택기는 화면에 끼워 넣을 수 없고 대화상자로만 열린다.
   if (Platform.OS === 'android') {
     return (
-      <Pressable
+      <Button
         style={styles.change}
         onPress={() =>
           DateTimePickerAndroid.open({ mode, value, onValueChange: (_, picked) => onPick(picked) })
@@ -40,7 +41,7 @@ export function Picker({ mode, value, onPick }: PickerProps) {
         accessibilityRole="button"
       >
         <Text style={styles.changeText}>{mode === 'date' ? '날짜 바꾸기' : '시간 바꾸기'}</Text>
-      </Pressable>
+      </Button>
     );
   }
   return (

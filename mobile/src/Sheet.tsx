@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from './Button';
 import { ACCENT } from './colors';
 import { PrivacyCover } from './PrivacyCover';
 
@@ -29,21 +30,28 @@ export function Sheet({ title, canFinish, onCancel, onDone, children }: Props) {
     <Modal transparent animationType="slide" onRequestClose={onCancel}>
       <SafeAreaProvider>
         <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
-          <Pressable style={styles.outside} onPress={onCancel} accessibilityLabel="닫기" />
+          <Pressable
+            style={styles.outside}
+            onPress={onCancel}
+            accessibilityRole="button"
+            accessibilityLabel="닫기"
+          />
           <SafeAreaView edges={['bottom']} style={styles.sheet}>
             <View style={styles.header}>
-              <Pressable style={styles.action} onPress={onCancel} accessibilityRole="button">
+              <Button style={styles.action} onPress={onCancel} accessibilityRole="button">
                 <Text style={styles.cancel}>취소</Text>
-              </Pressable>
-              <Text style={styles.heading}>{title}</Text>
-              <Pressable
+              </Button>
+              <Text style={styles.heading} accessibilityRole="header">
+                {title}
+              </Text>
+              <Button
                 style={[styles.action, !canFinish && styles.disabled]}
                 onPress={onDone}
                 disabled={!canFinish}
                 accessibilityRole="button"
               >
                 <Text style={styles.done}>완료</Text>
-              </Pressable>
+              </Button>
             </View>
             <ScrollView alwaysBounceVertical={false} keyboardShouldPersistTaps="handled">
               {children}

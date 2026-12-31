@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ACCENT } from '../colors';
+import { Button } from '../Button';
+import { ACCENT, ACCENT_DARK } from '../colors';
 import { MAX_MOODS, MOODS, toggleMood, type MoodId } from './moods';
 
 type Props = { moods: MoodId[]; onChange: (moods: MoodId[]) => void };
@@ -12,7 +13,7 @@ export function MoodPicker({ moods, onChange }: Props) {
         const selected = moods.includes(id);
         const disabled = !selected && moods.length >= MAX_MOODS;
         return (
-          <Pressable
+          <Button
             key={id}
             style={[styles.mood, selected && styles.selected, disabled && styles.disabled]}
             onPress={() => onChange(toggleMood(moods, id))}
@@ -23,7 +24,7 @@ export function MoodPicker({ moods, onChange }: Props) {
           >
             <Text style={styles.emoji}>{emoji}</Text>
             <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
-          </Pressable>
+          </Button>
         );
       })}
     </View>
@@ -46,5 +47,5 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.35 },
   emoji: { fontSize: 24 },
   label: { fontSize: 13, color: '#475467' },
-  labelSelected: { fontWeight: '600', color: ACCENT },
+  labelSelected: { fontWeight: '600', color: ACCENT_DARK },
 });

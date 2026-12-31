@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../Button';
 import { fullName } from './region';
 import { describe, formatDegrees, localHour, type Weather } from './weather';
 import { WeatherIcon } from './WeatherIcon';
@@ -11,7 +12,7 @@ export function WeatherCard({ weather, onPress }: { weather: Weather; onPress: (
   const today = days[0];
 
   return (
-    <Pressable
+    <Button
       style={styles.card}
       onPress={onPress}
       accessibilityRole="button"
@@ -30,7 +31,7 @@ export function WeatherCard({ weather, onPress }: { weather: Weather; onPress: (
           {fullName(region)} · {source}
         </Text>
       </View>
-    </Pressable>
+    </Button>
   );
 }
 
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#faf3ef',
   },
-  temperature: { fontSize: 38, fontWeight: '300', color: '#101828' },
+  temperature: { fontSize: 38, color: '#101828' },
   content: { flex: 1, gap: 2 },
   label: { fontSize: 17, fontWeight: '600', color: '#101828' },
   detail: { fontSize: 14, color: '#475467' },
