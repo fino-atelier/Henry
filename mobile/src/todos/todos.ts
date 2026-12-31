@@ -33,6 +33,16 @@ export async function listTodos(db: SQLiteDatabase): Promise<Todo[]> {
   }));
 }
 
+// 오늘 화면에 보여줄 할 일. 오늘까지인 일은 완료해도 남겨 두고, 지난 일은 완료하면 뺀다.
+// others는 보여주지 않은 일 가운데 아직 하지 않은 일의 수다.
+export function pickToday(todos: Todo[], today: string) {
+  const shown = todos.filter(
+    ({ due, done }) => due !== null && (due.date === today || (due.date < today && !done))
+  );
+  const others = todos.filter((todo) => !todo.done && !shown.includes(todo)).length;
+  return { shown, others };
+}
+
 // 사용자가 입력한 값은 SQL 문장에 직접 붙이지 않고 ? 자리에 넘긴다.
 export async function addTodo(db: SQLiteDatabase, title: string, due: Due | null) {
   await db.runAsync(

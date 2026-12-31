@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ACCENT } from '../colors';
@@ -9,9 +8,9 @@ import {
   formatDegrees,
   localHour,
   localTime,
-  type Condition,
   type Weather,
 } from './weather';
+import { WeatherIcon } from './WeatherIcon';
 
 type Props = { weather: Weather; now: Date; onChangeRegion: () => void };
 
@@ -77,19 +76,6 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
         자료: {source} · {formatTime(localTime(current.observedAt))} 관측
       </Text>
     </>
-  );
-}
-
-function WeatherIcon(props: { condition: Condition; hour?: number; size: number }) {
-  const look = describe(props.condition, props.hour);
-  if (!look) return null;
-  return (
-    <SymbolView
-      name={look.icon}
-      size={props.size}
-      tintColor={ACCENT}
-      accessibilityLabel={look.label}
-    />
   );
 }
 

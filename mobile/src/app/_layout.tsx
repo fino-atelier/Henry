@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ACCENT } from '../colors';
 import { DATABASE_NAME, migrate } from '../database';
@@ -11,7 +12,7 @@ const databaseOptions = { enableChangeListener: true };
 
 export default function RootLayout() {
   return (
-    <>
+    <KeyboardProvider>
       <SQLiteProvider databaseName={DATABASE_NAME} options={databaseOptions} onInit={migrate}>
         <Stack
           screenOptions={{
@@ -28,11 +29,12 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="diary/[date]" options={{ title: '일기' }} />
+          <Stack.Screen name="weather" options={{ title: '날씨' }} />
           <Stack.Screen name="region" options={{ title: '지역 선택' }} />
         </Stack>
       </SQLiteProvider>
       <PrivacyCover />
       <StatusBar style="dark" />
-    </>
+    </KeyboardProvider>
   );
 }

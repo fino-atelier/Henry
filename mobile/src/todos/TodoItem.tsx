@@ -9,8 +9,9 @@ type Props = {
   todo: Todo;
   now: Date;
   onToggle: () => void;
-  onEdit: () => void;
-  onRemove: () => void;
+  // 오늘 화면처럼 완료만 할 수 있는 곳에서는 넘기지 않는다.
+  onEdit?: () => void;
+  onRemove?: () => void;
 };
 
 export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
@@ -42,22 +43,26 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
           {dueText && <Text style={[styles.due, overdue && styles.overdue]}>{dueText}</Text>}
         </View>
       </Pressable>
-      <Pressable
-        style={styles.action}
-        onPress={onEdit}
-        accessibilityRole="button"
-        accessibilityLabel={`${todo.title} 수정`}
-      >
-        <Text style={styles.edit}>수정</Text>
-      </Pressable>
-      <Pressable
-        style={styles.action}
-        onPress={onRemove}
-        accessibilityRole="button"
-        accessibilityLabel={`${todo.title} 삭제`}
-      >
-        <Text style={styles.remove}>삭제</Text>
-      </Pressable>
+      {onEdit && (
+        <Pressable
+          style={styles.action}
+          onPress={onEdit}
+          accessibilityRole="button"
+          accessibilityLabel={`${todo.title} 수정`}
+        >
+          <Text style={styles.edit}>수정</Text>
+        </Pressable>
+      )}
+      {onRemove && (
+        <Pressable
+          style={styles.action}
+          onPress={onRemove}
+          accessibilityRole="button"
+          accessibilityLabel={`${todo.title} 삭제`}
+        >
+          <Text style={styles.remove}>삭제</Text>
+        </Pressable>
+      )}
     </Animated.View>
   );
 }

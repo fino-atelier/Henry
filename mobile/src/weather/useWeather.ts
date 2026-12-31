@@ -6,16 +6,21 @@ import type { Weather } from './weather';
 // loadedFor는 이 결과를 요청한 now다. 지금의 now와 다르면 새로 받는 중이다.
 type State = { regionId: string; loadedFor: Date; weather?: Weather; failed: boolean };
 
+// 오늘 화면에서 자세한 날씨를 열 때 기다리지 않도록 마지막으로 받은 날씨를 기억한다.
+let lastState: State | undefined;
+
 // 지역의 날씨를 받아 온다. now가 바뀌면(앱으로 돌아오거나 당겨서 새로 고치면) 다시 받는다.
 export function useWeather(regionId: string | undefined, now: Date) {
-  const [state, setState] = useState<State>();
+  const [state, setState] = useState(lastState);
 
   useEffect(() => {
     if (!regionId) return;
     let current = true;
     getJson<Weather>(`/v1/weather/${encodeURIComponent(regionId)}`)
       .then((weather) => {
-        if (current) setState({ regionId, loadedFor: now, weather, failed: false });
+        if (!current) return;
+        lastState = { regionId, loadedFor: now, weather, failed: false };
+        setState(lastState);
       })
       .catch(() => {
         if (!current) return;

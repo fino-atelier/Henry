@@ -1,0 +1,62 @@
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text } from 'react-native';
+
+import { ACCENT } from '../colors';
+import { fullName, type Region } from './region';
+import type { Weather } from './weather';
+
+type Props = {
+  region: Region | null | undefined;
+  weather: Weather | undefined;
+  failed: boolean;
+  onRetry: () => void;
+};
+
+// 날씨를 보여줄 수 없는 이유와 할 수 있는 일을 알려준다. 잘 받았으면 아무것도 보이지 않는다.
+export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
+  const router = useRouter();
+
+  if (region === undefined) return null;
+  if (region === null) {
+    return (
+      <>
+        <Text style={styles.message}>어느 지역의 날씨를 알려드릴까요?</Text>
+        <Button label="지역 선택" onPress={() => router.navigate('/region')} />
+      </>
+    );
+  }
+  if (failed) {
+    return (
+      <>
+        <Text style={styles.message}>
+          {weather ? '새 날씨를 받지 못해 이전 날씨를 보여드려요.' : '날씨를 받지 못했어요.'}
+        </Text>
+        <Button label="다시 시도" onPress={onRetry} />
+      </>
+    );
+  }
+  if (weather) return null;
+  return <Text style={styles.message}>{fullName(region)}의 날씨를 불러오고 있어요.</Text>;
+}
+
+function Button({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable style={styles.button} onPress={onPress} accessibilityRole="button">
+      <Text style={styles.buttonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  message: { marginTop: 16, textAlign: 'center', fontSize: 16, lineHeight: 24, color: '#667085' },
+  button: {
+    alignSelf: 'center',
+    minHeight: 48,
+    justifyContent: 'center',
+    marginTop: 12,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    backgroundColor: ACCENT,
+  },
+  buttonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
+});
