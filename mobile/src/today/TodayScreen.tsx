@@ -24,7 +24,8 @@ import { listTodos, pickToday, setTodoDone, type Todo } from '../todos/todos';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { getRegion } from '../weather/region';
-import { useWeather } from '../weather/useWeather';
+import { useWarnings, useWeather } from '../weather/useRegionData';
+import { WarningList } from '../weather/WarningList';
 import { WeatherCard } from '../weather/WeatherCard';
 import { WeatherStatus } from '../weather/WeatherStatus';
 
@@ -36,7 +37,8 @@ export function TodayScreen() {
   const today = toDateString(now);
 
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
-  const { weather, failed, loading } = useWeather(region?.id, now);
+  const { data: weather, failed, loading } = useWeather(region?.id, now);
+  const warnings = useWarnings(region?.id, now);
 
   const readSchedules = useCallback((db: SQLiteDatabase) => listSchedules(db, today, today), [today]);
   const readDiary = useCallback((db: SQLiteDatabase) => getDiary(db, today), [today]);
@@ -93,6 +95,9 @@ export function TodayScreen() {
           ) : undefined
         }
       >
+        {region && (
+          <WarningList {...warnings} now={now} onPress={() => router.navigate('/weather')} />
+        )}
         {weather && <WeatherCard weather={weather} onPress={() => router.navigate('/weather')} />}
         <WeatherStatus region={region} weather={weather} failed={failed} onRetry={refresh} />
 
