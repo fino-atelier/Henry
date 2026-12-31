@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ACCENT } from '../colors';
 import { DATABASE_NAME, migrate } from '../database';
@@ -11,7 +12,7 @@ const databaseOptions = { enableChangeListener: true };
 
 export default function RootLayout() {
   return (
-    <>
+    <KeyboardProvider>
       <SQLiteProvider databaseName={DATABASE_NAME} options={databaseOptions} onInit={migrate}>
         <Stack
           screenOptions={{
@@ -34,6 +35,6 @@ export default function RootLayout() {
       </SQLiteProvider>
       <PrivacyCover />
       <StatusBar style="dark" />
-    </>
+    </KeyboardProvider>
   );
 }
