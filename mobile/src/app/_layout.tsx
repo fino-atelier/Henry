@@ -30,6 +30,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="diary/[date]" options={{ title: '일기' }} />
           <Stack.Screen name="weather" options={{ title: '날씨' }} />
+          <Stack.Screen name="settings" options={{ title: '설정' }} />
           <Stack.Screen name="region" options={{ title: '지역 선택' }} />
         </Stack>
       </SQLiteProvider>

@@ -1,7 +1,9 @@
-import { migrate } from './database';
-import { listDiaries } from './diaries/diaries';
+import { migrate, removeAllData } from './database';
+import { listDiaries, saveDiary } from './diaries/diaries';
+import { addSchedule, listSchedules } from './schedules/schedules';
 import { openTestDatabase } from './testing/openTestDatabase';
-import { listTodos } from './todos/todos';
+import { addTodo, listTodos } from './todos/todos';
+import { getRegion, saveRegion } from './weather/region';
 
 test('마감일이 없던 첫 구조의 데이터를 잃지 않고 업데이트한다', async () => {
   const db = openTestDatabase();
@@ -48,4 +50,25 @@ test('앱을 열 때마다 실행해도 문제가 없다', async () => {
   const db = openTestDatabase();
   await migrate(db);
   await expect(migrate(db)).resolves.toBeUndefined();
+});
+
+test('모든 데이터를 삭제하고, 그 뒤에도 새로 저장할 수 있다', async () => {
+  const db = openTestDatabase();
+  await migrate(db);
+  const date = '2026-12-31';
+  await addTodo(db, '할 일', null);
+  await addSchedule(db, '일정', { startDate: date, startTime: null, endDate: date, endTime: null });
+  await saveDiary(db, { date, title: '일기', content: '', moods: ['happy'] });
+  await saveRegion(db, { id: 'KR-1111000000', province: '서울특별시', name: '종로구' });
+
+  await removeAllData(db);
+
+  expect(await listTodos(db)).toEqual([]);
+  expect(await listSchedules(db, date, date)).toEqual([]);
+  expect(await listDiaries(db, date, date)).toEqual([]);
+  expect(await getRegion(db)).toBeNull();
+
+  await migrate(db);
+  await addTodo(db, '새 할 일', null);
+  expect(await listTodos(db)).toHaveLength(1);
 });

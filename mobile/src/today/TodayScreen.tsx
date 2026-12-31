@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
+import { SymbolView } from 'expo-symbols';
 import { useCallback, useState, type ReactNode } from 'react';
 import {
   Alert,
@@ -59,9 +60,23 @@ export function TodayScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-      <Text style={styles.heading} accessibilityRole="header">
-        오늘
-      </Text>
+      <View style={styles.header}>
+        <Text style={styles.heading} accessibilityRole="header">
+          오늘
+        </Text>
+        <Pressable
+          style={styles.settings}
+          onPress={() => router.navigate('/settings')}
+          accessibilityRole="button"
+          accessibilityLabel="설정"
+        >
+          <SymbolView
+            name={{ ios: 'gearshape', android: 'settings' }}
+            size={26}
+            tintColor="#475467"
+          />
+        </Pressable>
+      </View>
       <Text style={styles.date}>{date}</Text>
 
       <ScrollView
@@ -154,7 +169,15 @@ function Section({ title, onPress, children }: SectionProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
-  heading: { marginTop: 16, fontSize: 30, fontWeight: '700', color: '#101828' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 16,
+  },
+  // 누르는 곳은 넓게 두고, 톱니바퀴는 오른쪽 끝에 맞춘다.
+  settings: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  heading: { fontSize: 30, fontWeight: '700', color: '#101828' },
   date: { marginTop: 4, marginBottom: 12, fontSize: 15, color: '#667085' },
   scroll: { paddingBottom: 24 },
   section: { marginTop: 24 },
