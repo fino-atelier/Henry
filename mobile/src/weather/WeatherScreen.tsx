@@ -6,7 +6,8 @@ import { ACCENT } from '../colors';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { getRegion } from './region';
-import { useWeather } from './useWeather';
+import { useWarnings, useWeather } from './useRegionData';
+import { WarningList } from './WarningList';
 import { WeatherStatus } from './WeatherStatus';
 import { WeatherView } from './WeatherView';
 
@@ -15,7 +16,8 @@ export function WeatherScreen() {
   const [now, refresh] = useNow();
   const [pulledAt, setPulledAt] = useState<Date>();
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
-  const { weather, failed, loading } = useWeather(region?.id, now);
+  const { data: weather, failed, loading } = useWeather(region?.id, now);
+  const warnings = useWarnings(region?.id, now);
 
   return (
     <ScrollView
@@ -30,6 +32,7 @@ export function WeatherScreen() {
         />
       }
     >
+      {region && <WarningList {...warnings} now={now} showNone />}
       {weather && (
         <WeatherView weather={weather} now={now} onChangeRegion={() => router.navigate('/region')} />
       )}

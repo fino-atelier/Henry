@@ -15,6 +15,7 @@ def regions(request):
             "regions": [
                 {"id": region.id, "province": region.province, "name": region.name}
                 for region in REGIONS.values()
+                if region.listed
             ]
         }
     )

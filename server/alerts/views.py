@@ -18,8 +18,9 @@ def warnings(request, region_id):
     return JsonResponse(
         {
             "source": "기상청",
-            # 앱은 이 시각이 오래됐으면 '특보 없음'이라고 하지 않는다.
             "checkedAt": _iso(check and check.checked_at),
+            # 참이면 앱은 '특보 없음'이라고 하지 않는다. 휴대폰의 시계는 틀릴 수 있어 서버가 정한다.
+            "late": check is None or check.is_late(now),
             "warnings": _group(ZONES_BY_REGION[region_id], now),
         }
     )

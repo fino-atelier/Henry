@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import models
 from django.db.models import F, Q
 
@@ -99,9 +101,15 @@ class SourceCheck(models.Model):
     source = models.CharField("자료", max_length=20, primary_key=True)
     checked_at = models.DateTimeField("확인한 시각")
 
+    # 1분마다 확인하므로, 이만큼 지났으면 여러 번 이어서 실패한 것이다.
+    LATE = timedelta(minutes=5)
+
     class Meta:
         verbose_name = "자료 확인"
         verbose_name_plural = "자료 확인"
 
     def __str__(self):
         return self.source
+
+    def is_late(self, now):
+        return now - self.checked_at > self.LATE

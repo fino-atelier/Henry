@@ -1,15 +1,10 @@
 """관리자 첫 화면에 보여줄 특보 요약. 화면은 templates/admin/index.html에 있다."""
 
-from datetime import timedelta
-
 from django.db.models import Count, Q
 from django.utils import timezone
 
 from . import kma_warnings, warning_map
 from .models import SourceCheck, WarningReport
-
-# 1분마다 확인하므로, 이만큼 지났으면 여러 번 이어서 실패한 것이다.
-LATE = timedelta(minutes=5)
 
 Level = WarningReport.Level
 
@@ -44,5 +39,5 @@ def _summary(now):
         "upcoming": reports.filter(starts_at__gt=now).count(),
         "kinds": kinds,
         "checked_at": check and check.checked_at,
-        "late": check is None or now - check.checked_at > LATE,
+        "late": check is None or check.is_late(now),
     }

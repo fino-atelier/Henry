@@ -149,7 +149,9 @@ class WeatherTests(TestCase):
 
     def test_regions(self):
         regions = self.client.get("/v1/regions").json()["regions"]
-        self.assertEqual(len(regions), 257)
+        self.assertEqual(len(regions), 256)
+        names = [(region["province"], region["name"]) for region in regions]
+        self.assertEqual(len(set(names)), len(names))
         self.assertIn(
             {"id": "KR-3600000000", "province": "세종특별자치시", "name": "세종특별자치시"},
             regions,
