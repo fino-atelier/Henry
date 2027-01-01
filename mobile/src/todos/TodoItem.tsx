@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
+import { hapticSuccess } from '../haptics';
 import { formatDue, isOverdue } from './due';
 import type { Todo } from './todos';
 
@@ -28,7 +29,11 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
     >
       <Button
         style={styles.main}
-        onPress={onToggle}
+        onPress={() => {
+          // 끝낸 것을 되돌릴 때는 진동하지 않는다.
+          if (!todo.done) hapticSuccess();
+          onToggle();
+        }}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: todo.done }}
         accessibilityLabel={dueText ? `${todo.title}, 마감일 ${dueText}` : todo.title}

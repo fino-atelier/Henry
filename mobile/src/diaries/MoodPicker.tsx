@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT, ACCENT_DARK } from '../colors';
+import { hapticSelection } from '../haptics';
 import { MAX_MOODS, MOODS, toggleMood, type MoodId } from './moods';
 
 type Props = { moods: MoodId[]; onChange: (moods: MoodId[]) => void };
@@ -16,7 +17,10 @@ export function MoodPicker({ moods, onChange }: Props) {
           <Button
             key={id}
             style={[styles.mood, selected && styles.selected, disabled && styles.disabled]}
-            onPress={() => onChange(toggleMood(moods, id))}
+            onPress={() => {
+              hapticSelection();
+              onChange(toggleMood(moods, id));
+            }}
             disabled={disabled}
             accessibilityRole="checkbox"
             accessibilityLabel={label}
