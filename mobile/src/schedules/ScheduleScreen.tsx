@@ -4,7 +4,7 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
-import { monthWeeks } from '../calendar/calendar';
+import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
@@ -29,10 +29,8 @@ export function ScheduleScreen() {
 
   const saving = useRef(false);
 
-  // 달력에 보이는 첫날부터 마지막 날까지의 일정을 한 번에 읽는다.
-  const days = monthWeeks(selected).flat();
-  const from = days[0];
-  const to = days[days.length - 1];
+  // 옆으로 넘길 때 바로 보이도록 앞뒤 달의 일정까지 한 번에 읽는다.
+  const { from, to } = visibleRange(selected);
   const read = useCallback((db: SQLiteDatabase) => listSchedules(db, from, to), [from, to]);
   const schedules = useStoredData('schedules', read, '일정을 불러오지 못했습니다');
 

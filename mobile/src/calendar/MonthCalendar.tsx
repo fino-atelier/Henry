@@ -1,12 +1,20 @@
 import { Picker } from '@react-native-picker/picker';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate } from '../dates';
-import { formatMonth, goToMonth, monthWeeks, moveMonth, yearsAround } from './calendar';
+import {
+  formatMonth,
+  goToMonth,
+  monthsBetween,
+  monthWeeks,
+  moveMonth,
+  YEARS_AROUND,
+} from './calendar';
+import { MonthPager } from './MonthPager';
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -43,19 +51,37 @@ export function MonthCalendar({
 }: Props) {
   // 달력 → 월 → 연도 순서로 넓혀 고른다. null이면 달력이고, year는 보고 있는 연도다.
   const [picker, setPicker] = useState<{ view: 'months' | 'years'; year: number } | null>(null);
-  const [year, month] = shown.split('-').map(Number);
+  const [year, shownMonth] = shown.split('-').map(Number);
   const [thisYear, thisMonth] = today.split('-').map(Number);
 
   const lastMonth = lastDate?.slice(0, 7);
-  const lastYear = lastDate === undefined ? undefined : Number(lastDate.slice(0, 4));
-  const atEnd = picker
-    ? lastYear !== undefined && picker.year >= lastYear
-    : lastMonth !== undefined && shown.slice(0, 7) >= lastMonth;
+  const firstYear = thisYear - YEARS_AROUND;
+  const lastYear = lastDate ? Number(lastDate.slice(0, 4)) : thisYear + YEARS_AROUND;
+  const months = useMemo(
+    () => monthsBetween(firstYear, lastYear, lastDate),
+    [firstYear, lastYear, lastDate]
+  );
+  const position = months.indexOf(`${shown.slice(0, 7)}-01`);
+  // 손가락으로 넘기는 동안 절반 넘게 보이는 달. 달이 정해지면 position을 다시 따른다.
+  const [passing, setPassing] = useState<number | null>(null);
+  const [lastPosition, setLastPosition] = useState(position);
+  if (position !== lastPosition) {
+    setLastPosition(position);
+    setPassing(null);
+  }
+  const seen = passing ?? position;
+  const atStart = picker ? picker.year <= firstYear : seen <= 0;
+  const atEnd = picker ? picker.year >= lastYear : seen >= months.length - 1;
+  const [width, setWidth] = useState(0);
+
+  // 점은 날짜 아래에 자리가 더 필요하다.
+  const rowHeight = mark === 'dot' ? 49 : 44;
 
   const choosingYear = picker?.view === 'years';
-  const title = picker ? `${picker.year}년` : formatMonth(shown);
+  const title = picker ? `${picker.year}년` : formatMonth(months[seen] ?? shown);
 
   function pressTitle() {
+    setPassing(null);
     if (picker === null) setPicker({ view: 'months', year });
     else if (picker.view === 'months') setPicker({ ...picker, view: 'years' });
     else setPicker(null);
@@ -63,13 +89,58 @@ export function MonthCalendar({
 
   // 화살표는 달력에서는 달을, 월을 고를 때는 연도를 넘긴다.
   function move(step: number) {
-    if (picker === null) onMove(moveMonth(shown, step, today));
+    if (picker === null) swipe(seen - position + step);
     else setPicker({ ...picker, year: picker.year + step });
+  }
+
+  function swipe(step: number) {
+    if (step !== 0) onMove(moveMonth(shown, step, today));
   }
 
   function jump(date: string) {
     setPicker(null);
     onMove(date);
+  }
+
+  function renderMonth(month: string) {
+    return monthWeeks(month).map((week) => (
+      <View key={week[0]} style={[styles.week, { height: rowHeight }]}>
+        {week.map((date, day) => {
+          const isSelected = date === selected;
+          const marked = isMarked(date);
+          const disabled = lastDate !== undefined && date > lastDate;
+          return (
+            <Button
+              key={date}
+              style={[styles.day, disabled && styles.disabled]}
+              disabled={disabled}
+              onPress={() => onSelect(date)}
+              accessibilityRole="button"
+              accessibilityLabel={`${formatDate(date, now)}${marked ? `, ${markLabel}` : ''}`}
+              accessibilityState={{ selected: isSelected, disabled }}
+            >
+              <View style={[styles.circle, isSelected && styles.circleSelected]}>
+                <Text
+                  style={[
+                    styles.number,
+                    dayColor(day),
+                    date.slice(0, 7) !== month.slice(0, 7) && styles.otherMonth,
+                    date === today && styles.numberToday,
+                    isSelected && styles.numberSelected,
+                  ]}
+                >
+                  {Number(date.slice(8))}
+                </Text>
+                {mark === 'hat' && marked && (
+                  <Image source={require('../../assets/hat.png')} style={styles.hat} />
+                )}
+              </View>
+              {mark === 'dot' && <View style={[styles.dot, marked && styles.dotMarked]} />}
+            </Button>
+          );
+        })}
+      </View>
+    ));
   }
 
   return (
@@ -121,9 +192,11 @@ export function MonthCalendar({
         ) : (
           <>
             <Button
-              style={styles.button}
+              style={[styles.button, atStart && styles.disabled]}
+              disabled={atStart}
               onPress={() => move(-1)}
               accessibilityRole="button"
+              accessibilityState={{ disabled: atStart }}
               accessibilityLabel={picker ? '이전 해' : '이전 달'}
             >
               <SymbolView
@@ -155,7 +228,7 @@ export function MonthCalendar({
       {picker?.view === 'months' && (
         <View style={styles.choices}>
           {MONTHS.map((value) => {
-            const isSelected = picker.year === year && value === month;
+            const isSelected = picker.year === year && value === shownMonth;
             const isThisMonth = picker.year === thisYear && value === thisMonth;
             const disabled =
               lastMonth !== undefined &&
@@ -193,11 +266,11 @@ export function MonthCalendar({
           itemStyle={styles.wheelItem}
           accessibilityLabel="연도"
         >
-          {yearsAround(thisYear)
-            .filter((value) => lastYear === undefined || value <= lastYear)
-            .map((value) => (
+          {Array.from({ length: lastYear - firstYear + 1 }, (_, index) => firstYear + index).map(
+            (value) => (
               <Picker.Item key={value} label={`${value}년`} value={value} />
-            ))}
+            )
+          )}
         </Picker>
       )}
       {picker === null && (
@@ -209,44 +282,23 @@ export function MonthCalendar({
               </Text>
             ))}
           </View>
-          {monthWeeks(shown).map((week) => (
-            <View key={week[0]} style={styles.week}>
-              {week.map((date, day) => {
-                const isSelected = date === selected;
-                const marked = isMarked(date);
-                const disabled = lastDate !== undefined && date > lastDate;
-                return (
-                  <Button
-                    key={date}
-                    style={[styles.day, disabled && styles.disabled]}
-                    disabled={disabled}
-                    onPress={() => onSelect(date)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${formatDate(date, now)}${marked ? `, ${markLabel}` : ''}`}
-                    accessibilityState={{ selected: isSelected, disabled }}
-                  >
-                    <View style={[styles.circle, isSelected && styles.circleSelected]}>
-                      <Text
-                        style={[
-                          styles.number,
-                          dayColor(day),
-                          date.slice(0, 7) !== shown.slice(0, 7) && styles.otherMonth,
-                          date === today && styles.numberToday,
-                          isSelected && styles.numberSelected,
-                        ]}
-                      >
-                        {Number(date.slice(8))}
-                      </Text>
-                      {mark === 'hat' && marked && (
-                        <Image source={require('../../assets/hat.png')} style={styles.hat} />
-                      )}
-                    </View>
-                    {mark === 'dot' && <View style={[styles.dot, marked && styles.dotMarked]} />}
-                  </Button>
-                );
-              })}
-            </View>
-          ))}
+          <View
+            style={{ minHeight: rowHeight * 4 }}
+            onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
+          >
+            {width > 0 && (
+              <MonthPager
+                key={width}
+                months={months}
+                position={position}
+                width={width}
+                rowHeight={rowHeight}
+                renderMonth={renderMonth}
+                onSwipe={swipe}
+                onPass={setPassing}
+              />
+            )}
+          </View>
         </>
       )}
     </View>
