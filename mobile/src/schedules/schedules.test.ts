@@ -3,7 +3,13 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { migrate } from '../database';
 import { toDate } from '../dates';
 import { openTestDatabase } from '../testing/openTestDatabase';
-import { goToMonth, monthWeeks, moveMonth } from '../calendar/calendar';
+import {
+  goToMonth,
+  monthsBetween,
+  monthWeeks,
+  moveMonth,
+  visibleRange,
+} from '../calendar/calendar';
 import {
   formatPeriod,
   includesDate,
@@ -37,6 +43,18 @@ describe('달력', () => {
     expect(monthWeeks('2026-02-10')).toHaveLength(4);
     expect(monthWeeks('2026-08-10').flat()).toContain('2026-08-31');
     expect(monthWeeks('2026-08-10')).toHaveLength(6);
+  });
+
+  test('옆으로 넘길 때 보이는 앞뒤 달의 날짜까지 읽는다', () => {
+    expect(visibleRange('2026-12-29')).toEqual({ from: '2026-11-01', to: '2027-02-06' });
+    // 31일에서 짧은 달로 넘어갈 때도 달을 건너뛰지 않는다.
+    expect(visibleRange('2027-01-31')).toEqual({ from: '2026-11-29', to: '2027-03-06' });
+  });
+
+  test('넘겨 볼 수 있는 달은 마지막 날짜가 있는 달에서 끝난다', () => {
+    expect(monthsBetween(2026, 2027)).toHaveLength(24);
+    expect(monthsBetween(2026, 2027, '2027-01-01').at(-1)).toBe('2027-01-01');
+    expect(monthsBetween(2026, 2026, '2026-12-29').at(-1)).toBe('2026-12-01');
   });
 
   test('달을 넘기면 1일, 이번 달로 돌아오면 오늘을 고른다', () => {

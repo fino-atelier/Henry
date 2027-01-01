@@ -5,7 +5,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
-import { monthWeeks } from '../calendar/calendar';
+import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
@@ -22,10 +22,8 @@ export function DiaryScreen() {
   const [search, setSearch] = useState('');
   const searching = search.trim() !== '';
 
-  // 달력에는 앞뒤 달의 날짜도 보이므로 그날들의 일기까지 읽는다.
-  const days = monthWeeks(shown).flat();
-  const from = days[0];
-  const to = days[days.length - 1];
+  // 옆으로 넘길 때 바로 보이도록 앞뒤 달의 일기까지 읽는다.
+  const { from, to } = visibleRange(shown);
   const read = useCallback((db: SQLiteDatabase) => listDiaries(db, from, to), [from, to]);
   const find = useCallback((db: SQLiteDatabase) => searchDiaries(db, search), [search]);
   const visible = useStoredData('diaries', read, '일기를 불러오지 못했습니다');
