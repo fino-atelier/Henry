@@ -1,8 +1,10 @@
-import { StyleSheet, Text, type PressableProps } from 'react-native';
+import { StyleSheet, type PressableProps } from 'react-native';
 import { KeyboardToolbar } from 'react-native-keyboard-controller';
 
 import { Button } from './Button';
 import { ACCENT } from './colors';
+import { Text } from './Text';
+import { type } from './typography';
 
 // 키보드 바로 위에 붙는 막대. '완료'를 누르면 키보드만 닫고, 입력하던 글은 그대로 둔다.
 export function KeyboardDoneBar({ enabled }: { enabled: boolean }) {
@@ -31,5 +33,5 @@ function DoneButton({ onPress }: { onPress: PressableProps['onPress'] }) {
 
 const styles = StyleSheet.create({
   button: { height: '100%', justifyContent: 'center', paddingHorizontal: 20 },
-  text: { fontSize: 17, fontWeight: '600', color: ACCENT },
+  text: { ...type.headline, color: ACCENT },
 });

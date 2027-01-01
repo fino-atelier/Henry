@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT, ACCENT_DARK } from '../colors';
 import { hapticSelection } from '../haptics';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { MAX_MOODS, MOODS, toggleMood, type MoodId } from './moods';
 
 type Props = { moods: MoodId[]; onChange: (moods: MoodId[]) => void };
@@ -50,6 +52,6 @@ const styles = StyleSheet.create({
   selected: { borderColor: ACCENT, backgroundColor: '#fff1ea' },
   disabled: { opacity: 0.35 },
   emoji: { fontSize: 24 },
-  label: { fontSize: 13, color: '#475467' },
+  label: { ...type.footnote, color: '#475467' },
   labelSelected: { fontWeight: '600', color: ACCENT_DARK },
 });

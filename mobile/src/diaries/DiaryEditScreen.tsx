@@ -8,7 +8,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type TextInputInstance,
@@ -17,6 +16,8 @@ import {
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, toDate, toDateString } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { getDiary, type Diary } from './diaries';
 import { createDiaryDraft } from './diaryDraft';
 import { MoodPicker } from './MoodPicker';
@@ -181,18 +182,17 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
   moods: { paddingHorizontal: 16, paddingBottom: 4 },
-  question: { paddingHorizontal: 4, paddingBottom: 8, fontSize: 17, fontWeight: '600', color: '#101828' },
-  hint: { fontSize: 14, fontWeight: '400', color: '#667085' },
-  moodSummary: { paddingHorizontal: 20, paddingTop: 8, fontSize: 15, color: '#475467' },
+  question: { paddingHorizontal: 4, paddingBottom: 8, ...type.headline, color: '#101828' },
+  hint: { ...type.subheadline, fontWeight: '400', color: '#667085' },
+  moodSummary: { paddingHorizontal: 20, paddingTop: 8, ...type.subheadline, color: '#475467' },
   title: {
     // 제목이 아주 길어도 내용을 쓸 자리를 남긴다.
     maxHeight: 140,
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 8,
-    fontSize: 24,
-    lineHeight: 32,
-    fontWeight: '700',
+    ...type.title2,
+    lineHeight: 28,
     color: '#101828',
   },
   content: {
@@ -200,10 +200,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 4,
     paddingBottom: 32,
-    fontSize: 17,
+    ...type.body,
     lineHeight: 26,
     color: '#101828',
   },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  actionText: { fontSize: 17, fontWeight: '600', color: ACCENT },
+  actionText: { ...type.headline, color: ACCENT },
 });

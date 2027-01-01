@@ -1,19 +1,14 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import {
-  Alert,
-  Keyboard,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { KeyboardDoneBar } from '../KeyboardDoneBar';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import type { Due } from './due';
@@ -156,8 +151,8 @@ export function TodoScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
-  heading: { marginTop: 16, fontSize: 30, fontWeight: '700', color: '#101828' },
-  summary: { marginTop: 4, fontSize: 15, color: '#667085' },
+  heading: { marginTop: 16, ...type.largeTitle, color: '#101828' },
+  summary: { marginTop: 4, ...type.subheadline, color: '#667085' },
   form: { flexDirection: 'row', gap: 8, marginTop: 20 },
   input: {
     flex: 1,
@@ -166,7 +161,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#98a2b3',
     borderRadius: 10,
-    fontSize: 17,
+    ...type.body,
     color: '#101828',
   },
   add: {
@@ -177,6 +172,6 @@ const styles = StyleSheet.create({
     backgroundColor: ACCENT,
   },
   addDisabled: { opacity: 0.4 },
-  addText: { fontSize: 16, fontWeight: '600', color: '#fff' },
-  empty: { marginTop: 32, textAlign: 'center', fontSize: 16, color: '#667085' },
+  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
+  empty: { marginTop: 32, textAlign: 'center', ...type.callout, color: '#667085' },
 });

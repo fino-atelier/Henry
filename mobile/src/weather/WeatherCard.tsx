@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { fullName } from './region';
 import { describe, formatDegrees, localHour, type Weather } from './weather';
 import { WeatherIcon } from './WeatherIcon';
@@ -44,8 +46,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#faf3ef',
   },
-  temperature: { fontSize: 38, color: '#101828' },
+  temperature: { ...type.largeTitle, fontWeight: '400', color: '#101828' },
   content: { flex: 1, gap: 2 },
-  label: { fontSize: 17, fontWeight: '600', color: '#101828' },
-  detail: { fontSize: 14, color: '#475467' },
+  label: { ...type.headline, color: '#101828' },
+  detail: { ...type.subheadline, color: '#475467' },
 });

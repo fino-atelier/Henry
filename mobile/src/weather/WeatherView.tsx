@@ -1,16 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, formatTime } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { fullName } from './region';
-import {
-  describe,
-  formatDegrees,
-  localHour,
-  localTime,
-  type Weather,
-} from './weather';
+import { describe, formatDegrees, localHour, localTime, type Weather } from './weather';
 import { WeatherIcon } from './WeatherIcon';
 
 type Props = { weather: Weather; now: Date; onChangeRegion: () => void };
@@ -85,16 +81,16 @@ const formatChance = (chance: number | null) => (chance === null ? '' : `강수 
 
 const styles = StyleSheet.create({
   region: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8 },
-  regionName: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: '#101828' },
-  change: { fontSize: 15, color: ACCENT },
+  regionName: { flexShrink: 1, ...type.headline, color: '#101828' },
+  change: { ...type.subheadline, color: ACCENT },
   now: { flexDirection: 'row', alignItems: 'center', gap: 20, marginVertical: 12 },
-  temperature: { fontSize: 52, color: '#101828' },
-  label: { fontSize: 17, color: '#101828' },
-  detail: { marginTop: 4, fontSize: 15, color: '#475467' },
+  temperature: { ...type.display, color: '#101828' },
+  label: { ...type.body, color: '#101828' },
+  detail: { marginTop: 4, ...type.subheadline, color: '#475467' },
   hours: { marginTop: 20, marginBottom: 8 },
   hour: { alignItems: 'center', gap: 8, marginRight: 20 },
-  value: { fontSize: 16, fontWeight: '600', color: '#101828' },
-  small: { fontSize: 13, color: '#667085' },
+  value: { ...type.callout, fontWeight: '600', color: '#101828' },
+  small: { ...type.footnote, color: '#667085' },
   day: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -103,7 +99,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#d0d5dd',
   },
-  dayName: { flex: 1, fontSize: 16, color: '#101828' },
-  range: { minWidth: 84, textAlign: 'right', fontSize: 16, color: '#101828' },
-  source: { marginTop: 12, marginBottom: 24, fontSize: 13, color: '#667085' },
+  dayName: { flex: 1, ...type.callout, color: '#101828' },
+  range: { minWidth: 84, textAlign: 'right', ...type.callout, color: '#101828' },
+  source: { marginTop: 12, marginBottom: 24, ...type.footnote, color: '#667085' },
 });

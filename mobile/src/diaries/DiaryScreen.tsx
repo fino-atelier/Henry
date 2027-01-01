@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
@@ -9,6 +9,8 @@ import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { headline, listDiaries, searchDiaries, type Diary } from './diaries';
@@ -124,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 16,
   },
-  heading: { fontSize: 30, fontWeight: '700', color: '#101828' },
+  heading: { ...type.largeTitle, color: '#101828' },
   add: {
     minHeight: 44,
     justifyContent: 'center',
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: ACCENT,
   },
-  addText: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
   search: {
     minHeight: 48,
     marginTop: 16,
@@ -140,7 +142,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#98a2b3',
     borderRadius: 10,
-    fontSize: 17,
+    ...type.body,
     color: '#101828',
   },
   calendar: { marginBottom: 8 },
@@ -150,7 +152,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },
-  title: { fontSize: 17, fontWeight: '600', color: '#101828' },
-  detail: { fontSize: 14, color: '#667085' },
-  empty: { marginTop: 24, textAlign: 'center', fontSize: 16, lineHeight: 24, color: '#667085' },
+  title: { ...type.headline, color: '#101828' },
+  detail: { ...type.subheadline, color: '#667085' },
+  empty: { marginTop: 24, textAlign: 'center', ...type.callout, lineHeight: 24, color: '#667085' },
 });

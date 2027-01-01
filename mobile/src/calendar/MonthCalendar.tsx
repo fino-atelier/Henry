@@ -1,11 +1,13 @@
 import { Picker } from '@react-native-picker/picker';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import {
   formatMonth,
   goToMonth,
@@ -314,9 +316,9 @@ function dayColor(day: number) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  month: { fontSize: 20, fontWeight: '600', color: '#101828' },
+  month: { ...type.title3, color: '#101828' },
   button: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  today: { fontSize: 16, fontWeight: '600', color: ACCENT },
+  today: { ...type.callout, fontWeight: '600', color: ACCENT },
   choices: { flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 8 },
   choice: { width: '25%', alignItems: 'center', paddingVertical: 10 },
   pill: {
@@ -326,9 +328,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 22,
   },
-  wheelItem: { fontSize: 22, color: '#101828' },
+  wheelItem: { fontSize: type.title2.fontSize, color: '#101828' },
   week: { flexDirection: 'row' },
-  weekday: { flex: 1, paddingVertical: 6, textAlign: 'center', fontSize: 13, color: '#475467' },
+  weekday: { flex: 1, paddingVertical: 6, textAlign: 'center', ...type.footnote, color: '#475467' },
   day: {
     flex: 1,
     minHeight: 44,
@@ -345,7 +347,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   circleSelected: { backgroundColor: ACCENT },
-  number: { fontSize: 17, color: '#101828' },
+  number: { ...type.body, color: '#101828' },
   sunday: { color: '#b42318' },
   saturday: { color: '#175cd3' },
   otherMonth: { color: '#667085' },
