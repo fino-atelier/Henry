@@ -1,6 +1,6 @@
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
@@ -8,6 +8,8 @@ import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
 import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { formatPeriod, includesDate, newPeriod, type Period } from './period';
@@ -152,7 +154,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 16,
   },
-  heading: { fontSize: 30, fontWeight: '700', color: '#101828' },
+  heading: { ...type.largeTitle, color: '#101828' },
   add: {
     minHeight: 44,
     justifyContent: 'center',
@@ -160,8 +162,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: ACCENT,
   },
-  addText: { fontSize: 16, fontWeight: '600', color: '#fff' },
-  selected: { marginTop: 16, marginBottom: 4, fontSize: 17, fontWeight: '600', color: '#101828' },
+  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
+  selected: { marginTop: 16, marginBottom: 4, ...type.headline, color: '#101828' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -170,10 +172,10 @@ const styles = StyleSheet.create({
     borderBottomColor: '#d0d5dd',
   },
   content: { flex: 1, gap: 4, paddingVertical: 14 },
-  title: { fontSize: 17, color: '#101828' },
-  period: { fontSize: 14, color: '#667085' },
+  title: { ...type.body, color: '#101828' },
+  period: { ...type.subheadline, color: '#667085' },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  edit: { fontSize: 15, color: '#475467' },
-  remove: { fontSize: 15, fontWeight: '600', color: ACCENT },
-  empty: { marginTop: 24, textAlign: 'center', fontSize: 16, color: '#667085' },
+  edit: { ...type.subheadline, color: '#475467' },
+  remove: { ...type.subheadline, fontWeight: '600', color: ACCENT },
+  empty: { marginTop: 24, textAlign: 'center', ...type.callout, color: '#667085' },
 });

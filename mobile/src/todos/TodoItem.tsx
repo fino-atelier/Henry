@@ -1,10 +1,12 @@
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { hapticSuccess } from '../haptics';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { formatDue, isOverdue } from './due';
 import type { Todo } from './todos';
 
@@ -100,11 +102,11 @@ const styles = StyleSheet.create({
   },
   boxDone: { backgroundColor: ACCENT, borderColor: ACCENT },
   content: { flex: 1, gap: 4 },
-  title: { fontSize: 17, color: '#101828' },
+  title: { ...type.body, color: '#101828' },
   titleDone: { color: '#667085', textDecorationLine: 'line-through' },
-  due: { fontSize: 14, color: '#667085' },
+  due: { ...type.subheadline, color: '#667085' },
   overdue: { fontWeight: '600', color: '#b42318' },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  edit: { fontSize: 15, color: '#475467' },
-  remove: { fontSize: 15, fontWeight: '600', color: ACCENT },
+  edit: { ...type.subheadline, color: '#475467' },
+  remove: { ...type.subheadline, fontWeight: '600', color: ACCENT },
 });

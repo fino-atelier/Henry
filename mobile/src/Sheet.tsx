@@ -6,7 +6,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
   type TextInputProps,
@@ -16,6 +15,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from './Button';
 import { ACCENT } from './colors';
 import { PrivacyCover } from './PrivacyCover';
+import { Text } from './Text';
+import { type } from './typography';
 
 type Props = {
   title: string;
@@ -107,11 +108,11 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1 },
   content: { paddingTop: 8, paddingHorizontal: 20, paddingBottom: 20 },
-  heading: { fontSize: 17, fontWeight: '600', color: '#101828' },
+  heading: { ...type.headline, color: '#101828' },
   action: { minWidth: 44, minHeight: 52, justifyContent: 'center' },
   right: { alignItems: 'flex-end' },
-  cancel: { fontSize: 17, color: '#475467' },
-  done: { fontSize: 17, fontWeight: '600', color: ACCENT },
+  cancel: { ...type.body, color: '#475467' },
+  done: { ...type.headline, color: ACCENT },
   disabled: { opacity: 0.4 },
   input: {
     minHeight: 48,
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#98a2b3',
     borderRadius: 10,
-    fontSize: 17,
+    ...type.body,
     color: '#101828',
   },
 });

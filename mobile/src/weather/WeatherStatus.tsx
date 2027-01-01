@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { fullName, type Region } from './region';
 import type { Weather } from './weather';
 
@@ -49,7 +51,13 @@ function ActionButton({ label, onPress }: { label: string; onPress: () => void }
 }
 
 const styles = StyleSheet.create({
-  message: { marginTop: 16, textAlign: 'center', fontSize: 16, lineHeight: 24, color: '#667085' },
+  message: {
+    marginTop: 16,
+    textAlign: 'center',
+    ...type.callout,
+    lineHeight: 24,
+    color: '#667085',
+  },
   button: {
     alignSelf: 'center',
     minHeight: 48,
@@ -59,5 +67,5 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: ACCENT,
   },
-  buttonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
+  buttonText: { ...type.callout, fontWeight: '600', color: '#fff' },
 });

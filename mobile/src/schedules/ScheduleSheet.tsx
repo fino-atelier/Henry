@@ -1,12 +1,14 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Keyboard, Platform, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { formatDate, formatTime, toDate } from '../dates';
 import { Picker, ToggleRow } from '../DateTimeFields';
 import { Sheet, SheetInput } from '../Sheet';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { isValid, moveEnd, moveStart, setAllDay, type Period } from './period';
 
 type Props = {
@@ -137,7 +139,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#d0d5dd',
   },
-  label: { flex: 1, fontSize: 17, color: '#101828' },
+  label: { flex: 1, ...type.body, color: '#101828' },
   field: {
     minHeight: 44,
     justifyContent: 'center',
@@ -145,7 +147,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#f2f4f7',
   },
-  fieldText: { fontSize: 16, color: '#101828' },
+  fieldText: { ...type.callout, color: '#101828' },
   fieldOpen: { fontWeight: '600', color: ACCENT },
-  error: { paddingBottom: 12, textAlign: 'right', fontSize: 15, color: '#b42318' },
+  error: { paddingBottom: 12, textAlign: 'right', ...type.subheadline, color: '#b42318' },
 });

@@ -2,14 +2,7 @@ import { useRouter } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useState, type ReactNode } from 'react';
-import {
-  Alert,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
@@ -21,8 +14,10 @@ import { EarthquakeList } from '../earthquakes/EarthquakeList';
 import { EARTHQUAKES_PATH, getMinMagnitude, useEarthquakes } from '../earthquakes/earthquakes';
 import { formatPeriod, includesDate } from '../schedules/period';
 import { listSchedules } from '../schedules/schedules';
+import { Text } from '../Text';
 import { TodoItem } from '../todos/TodoItem';
 import { listTodos, pickToday, setTodoDone, type Todo } from '../todos/todos';
+import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { getRegion } from '../weather/region';
@@ -44,7 +39,10 @@ export function TodayScreen() {
   const { loading: earthquakesLoading, ...earthquakes } = useEarthquakes(EARTHQUAKES_PATH, now);
   const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
 
-  const readSchedules = useCallback((db: SQLiteDatabase) => listSchedules(db, today, today), [today]);
+  const readSchedules = useCallback(
+    (db: SQLiteDatabase) => listSchedules(db, today, today),
+    [today]
+  );
   const readDiary = useCallback((db: SQLiteDatabase) => getDiary(db, today), [today]);
   const schedules = useStoredData('schedules', readSchedules, '일정을 불러오지 못했습니다')?.filter(
     ({ period }) => includesDate(period, today)
@@ -192,8 +190,8 @@ const styles = StyleSheet.create({
   },
   // 누르는 곳은 넓게 두고, 톱니바퀴는 오른쪽 끝에 맞춘다.
   settings: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
-  heading: { fontSize: 30, fontWeight: '700', color: '#101828' },
-  date: { marginTop: 4, marginBottom: 12, fontSize: 15, color: '#667085' },
+  heading: { ...type.largeTitle, color: '#101828' },
+  date: { marginTop: 4, marginBottom: 12, ...type.subheadline, color: '#667085' },
   scroll: { paddingBottom: 24 },
   section: { marginTop: 24 },
   sectionHeader: {
@@ -202,18 +200,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: 44,
   },
-  sectionTitle: { fontSize: 20, fontWeight: '700', color: '#101828' },
+  sectionTitle: { ...type.title3, color: '#101828' },
   more: { minHeight: 44, justifyContent: 'center' },
-  moreText: { fontSize: 15, color: ACCENT },
+  moreText: { ...type.subheadline, color: ACCENT },
   row: {
     gap: 4,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },
-  title: { fontSize: 17, color: '#101828' },
-  detail: { fontSize: 14, color: '#667085' },
-  write: { fontSize: 17, color: ACCENT },
-  empty: { paddingVertical: 10, fontSize: 16, color: '#667085' },
-  others: { marginTop: 10, fontSize: 14, color: '#667085' },
+  title: { ...type.body, color: '#101828' },
+  detail: { ...type.subheadline, color: '#667085' },
+  write: { ...type.body, color: ACCENT },
+  empty: { paddingVertical: 10, ...type.callout, color: '#667085' },
+  others: { marginTop: 10, ...type.subheadline, color: '#667085' },
 });

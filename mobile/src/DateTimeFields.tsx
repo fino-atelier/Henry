@@ -1,8 +1,10 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from './Button';
 import { ACCENT } from './colors';
+import { Text } from './Text';
+import { type } from './typography';
 
 type ToggleRowProps = {
   label: string;
@@ -67,11 +69,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: '#d0d5dd',
   },
-  label: { fontSize: 17, color: '#101828' },
-  value: { flex: 1, textAlign: 'right', fontSize: 16, color: '#475467' },
+  label: { ...type.body, color: '#101828' },
+  value: { flex: 1, textAlign: 'right', ...type.callout, color: '#475467' },
   // Switch는 기본값이 위쪽 정렬이라 글자와 가운데를 맞춰 준다.
   switch: { alignSelf: 'center' },
   change: { minHeight: 48, justifyContent: 'center' },
-  changeText: { fontSize: 17, fontWeight: '600', color: ACCENT },
+  changeText: { ...type.headline, color: ACCENT },
   picker: { alignSelf: 'center' },
 });

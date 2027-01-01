@@ -2,13 +2,15 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { removeAllData } from '../database';
 import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
 import { getPreferences, savePreference, type Preferences } from '../notifications/preferences';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { useStoredData } from '../useStoredData';
 import { fullName, getRegion } from '../weather/region';
 
@@ -23,11 +25,7 @@ export function SettingsScreen() {
   const db = useSQLiteContext();
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
   const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
-  const preferences = useStoredData(
-    'settings',
-    getPreferences,
-    '알림 설정을 불러오지 못했습니다'
-  );
+  const preferences = useStoredData('settings', getPreferences, '알림 설정을 불러오지 못했습니다');
   const removing = useRef(false);
 
   async function chooseMagnitude(magnitude: number) {
@@ -120,8 +118,8 @@ export function SettingsScreen() {
 
       <Section title="지진 규모">
         <Text style={styles.note}>
-          고른 규모 이상의 국내 지진을 오늘 화면에 하루 동안 보여드리고, 알림도 같은 규모부터 보내요.
-          지진해일은 규모와 관계없어요. 긴급재난문자를 대신하지 않으니 재난문자를 켜 두세요.
+          고른 규모 이상의 국내 지진을 오늘 화면에 하루 동안 보여드리고, 알림도 같은 규모부터
+          보내요. 지진해일은 규모와 관계없어요. 긴급재난문자를 대신하지 않으니 재난문자를 켜 두세요.
         </Text>
         <View style={styles.choices} accessibilityRole="radiogroup">
           {MAGNITUDES.map((magnitude) => {
@@ -182,8 +180,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
   scroll: { paddingBottom: 24 },
   section: { marginTop: 24 },
-  sectionTitle: { marginBottom: 4, fontSize: 20, fontWeight: '700', color: '#101828' },
-  note: { marginVertical: 6, fontSize: 14, lineHeight: 20, color: '#667085' },
+  sectionTitle: { marginBottom: 4, ...type.title3, color: '#101828' },
+  note: { marginVertical: 6, ...type.subheadline, lineHeight: 22, color: '#667085' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -205,10 +203,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   choiceSelected: { borderColor: ACCENT, backgroundColor: ACCENT },
-  choiceText: { fontSize: 17, color: '#101828' },
+  choiceText: { ...type.body, color: '#101828' },
   choiceTextSelected: { fontWeight: '700', color: '#fff' },
-  label: { fontSize: 17, color: '#101828' },
-  value: { fontSize: 17, color: '#667085' },
-  link: { flexShrink: 1, textAlign: 'right', fontSize: 17, color: ACCENT },
-  remove: { fontSize: 17, fontWeight: '600', color: '#b42318' },
+  label: { ...type.body, color: '#101828' },
+  value: { ...type.body, color: '#667085' },
+  link: { flexShrink: 1, textAlign: 'right', ...type.body, color: ACCENT },
+  remove: { ...type.headline, color: '#b42318' },
 });

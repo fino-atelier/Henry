@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '../Button';
 import { getJson } from '../api';
 import { ACCENT } from '../colors';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { fullName, saveRegion, searchRegions, type Region } from './region';
 
 export function RegionScreen() {
@@ -98,7 +100,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#98a2b3',
     borderRadius: 10,
-    fontSize: 17,
+    ...type.body,
     color: '#101828',
   },
   row: {
@@ -107,8 +109,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#d0d5dd',
   },
-  name: { fontSize: 17, color: '#101828' },
-  message: { marginTop: 32, textAlign: 'center', fontSize: 16, color: '#667085' },
+  name: { ...type.body, color: '#101828' },
+  message: { marginTop: 32, textAlign: 'center', ...type.callout, color: '#667085' },
   retry: { alignSelf: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },
-  retryText: { fontSize: 16, fontWeight: '600', color: ACCENT },
+  retryText: { ...type.callout, fontWeight: '600', color: ACCENT },
 });

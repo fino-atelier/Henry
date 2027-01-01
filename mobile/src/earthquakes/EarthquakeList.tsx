@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AlertCard } from '../AlertCard';
+import { Text } from '../Text';
+import { type } from '../typography';
 import {
   describeEarthquake,
   earthquakeNote,
@@ -43,10 +45,7 @@ export function EarthquakeList({ data, failed, now, minMagnitude }: Props) {
         />
       ))}
       <Text style={styles.note}>
-        {[
-          note,
-          !empty && `${data?.source} · 긴급재난문자를 대신하지 않아요. 재난문자를 켜 두세요.`,
-        ]
+        {[note, !empty && `${data?.source} · 긴급재난문자를 대신하지 않아요. 재난문자를 켜 두세요.`]
           .filter(Boolean)
           .join('\n')}
       </Text>
@@ -56,5 +55,5 @@ export function EarthquakeList({ data, failed, now, minMagnitude }: Props) {
 
 const styles = StyleSheet.create({
   list: { gap: 8 },
-  note: { marginBottom: 12, fontSize: 13, lineHeight: 18, color: '#667085' },
+  note: { marginBottom: 12, ...type.footnote, lineHeight: 18, color: '#667085' },
 });

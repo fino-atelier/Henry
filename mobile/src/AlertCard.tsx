@@ -1,7 +1,9 @@
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from './Button';
+import { Text } from './Text';
+import { type } from './typography';
 
 // 관리자 지도와 같은 뜻의 색이다. 경보는 빨강, 주의보는 테라코타, 아직 발효 전이면 노랑.
 const TONES = {
@@ -52,6 +54,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   content: { flex: 1, gap: 2 },
-  title: { fontSize: 17, fontWeight: '700' },
-  detail: { fontSize: 14, lineHeight: 20, color: '#475467' },
+  title: type.headline,
+  detail: { ...type.subheadline, lineHeight: 22, color: '#475467' },
 });

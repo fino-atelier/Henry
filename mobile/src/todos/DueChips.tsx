@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
 import { ACCENT } from '../colors';
 import { dayFrom } from '../dates';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { formatDue, type Due } from './due';
 
 type Props = {
@@ -68,6 +70,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   chipSelected: { backgroundColor: ACCENT, borderColor: ACCENT },
-  text: { fontSize: 15, color: '#344054' },
+  text: { ...type.subheadline, color: '#344054' },
   textSelected: { fontWeight: '600', color: '#fff' },
 });

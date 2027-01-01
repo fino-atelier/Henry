@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AlertCard } from '../AlertCard';
+import { Text } from '../Text';
+import { type } from '../typography';
 import { describeWarning, formatMoment, warningNote, type Warnings } from './warnings';
 
 type Props = {
@@ -45,5 +47,5 @@ export function WarningList({ data, failed, now, showNone, onPress }: Props) {
 
 const styles = StyleSheet.create({
   list: { gap: 8 },
-  note: { marginBottom: 12, fontSize: 13, lineHeight: 18, color: '#667085' },
+  note: { marginBottom: 12, ...type.footnote, lineHeight: 18, color: '#667085' },
 });
