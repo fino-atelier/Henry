@@ -135,6 +135,8 @@ export function MonthCalendar({
             >
               <View style={[styles.circle, isSelected && styles.circleSelected]}>
                 <Text
+                  // 일곱 칸을 나란히 두어야 해서 칸을 넘지 않는 만큼만 키운다.
+                  maxFontSizeMultiplier={1.3}
                   style={[
                     styles.number,
                     dayColor(day),
@@ -171,7 +173,9 @@ export function MonthCalendar({
                 : '달력으로 돌아갑니다'
           }
         >
-          <Text style={styles.month}>{title}</Text>
+          <Text style={styles.month} maxFontSizeMultiplier={1.5}>
+            {title}
+          </Text>
           <SymbolView
             name={
               choosingYear
@@ -190,7 +194,9 @@ export function MonthCalendar({
             accessibilityRole="button"
             accessibilityLabel="오늘로 이동"
           >
-            <Text style={styles.today}>오늘</Text>
+            <Text style={styles.today} maxFontSizeMultiplier={1.5}>
+              오늘
+            </Text>
           </Button>
         )}
         {choosingYear ? (
@@ -199,7 +205,9 @@ export function MonthCalendar({
             onPress={() => setPicker({ ...picker, view: 'months' })}
             accessibilityRole="button"
           >
-            <Text style={styles.today}>완료</Text>
+            <Text style={styles.today} maxFontSizeMultiplier={1.5}>
+              완료
+            </Text>
           </Button>
         ) : (
           <>
@@ -256,6 +264,7 @@ export function MonthCalendar({
               >
                 <View style={[styles.pill, isSelected && styles.circleSelected]}>
                   <Text
+                    maxFontSizeMultiplier={1.5}
                     style={[
                       styles.number,
                       isThisMonth && styles.numberToday,
@@ -289,7 +298,7 @@ export function MonthCalendar({
         <>
           <View style={styles.week}>
             {[...'일월화수목금토'].map((name, day) => (
-              <Text key={name} style={[styles.weekday, dayColor(day)]}>
+              <Text key={name} style={[styles.weekday, dayColor(day)]} maxFontSizeMultiplier={1.5}>
                 {name}
               </Text>
             ))}
@@ -320,7 +329,7 @@ export function MonthCalendar({
 const useStyles = themedStyles((colors) => ({
   header: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  month: { ...type.title3, color: colors.text },
+  month: { flexShrink: 1, ...type.title3, color: colors.text },
   button: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   today: { ...type.callout, fontWeight: '600', color: colors.accent },
   choices: { flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 8 },

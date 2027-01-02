@@ -65,6 +65,7 @@ const useStyles = themedStyles((colors) => ({
     justifyContent: 'center',
     marginTop: 12,
     paddingHorizontal: 20,
+    paddingVertical: 6,
     borderRadius: 10,
     backgroundColor: colors.accentFill,
   },

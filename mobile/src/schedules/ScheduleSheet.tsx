@@ -9,6 +9,7 @@ import { Sheet, SheetInput } from '../Sheet';
 import { Text } from '../Text';
 import { themedStyles } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { isValid, moveEnd, moveStart, setAllDay, type Period } from './period';
 
 type Props = {
@@ -94,6 +95,7 @@ type RowProps = {
 
 function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
   const styles = useStyles();
+  const large = useLargeText();
   const value = toDate(date, time);
   const fields = [
     { mode: 'date' as const, text: formatDate(date, new Date()) },
@@ -112,8 +114,8 @@ function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
 
   return (
     <>
-      <View style={styles.row}>
-        <Text style={styles.label}>{label}</Text>
+      <View style={[styles.row, large && styles.rowLarge]}>
+        <Text style={[styles.label, large && styles.labelLarge]}>{label}</Text>
         {fields.map(({ mode, text }) => (
           <Button
             key={mode}
@@ -141,10 +143,14 @@ const useStyles = themedStyles((colors) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.separator,
   },
+  rowLarge: { flexWrap: 'wrap', paddingVertical: 8 },
   label: { flex: 1, ...type.body, color: colors.text },
+  labelLarge: { flex: 0, width: '100%' },
   field: {
     minHeight: 44,
+    maxWidth: '100%',
     justifyContent: 'center',
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: colors.field,

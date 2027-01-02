@@ -5,12 +5,14 @@ import { hapticSelection } from '../haptics';
 import { Text } from '../Text';
 import { themedStyles } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { MAX_MOODS, MOODS, toggleMood, type MoodId } from './moods';
 
 type Props = { moods: MoodId[]; onChange: (moods: MoodId[]) => void };
 
 export function MoodPicker({ moods, onChange }: Props) {
   const styles = useStyles();
+  const large = useLargeText();
   return (
     <View style={styles.grid}>
       {MOODS.map(({ id, emoji, label }) => {
@@ -19,7 +21,12 @@ export function MoodPicker({ moods, onChange }: Props) {
         return (
           <Button
             key={id}
-            style={[styles.mood, selected && styles.selected, disabled && styles.disabled]}
+            style={[
+              styles.mood,
+              large && styles.moodLarge,
+              selected && styles.selected,
+              disabled && styles.disabled,
+            ]}
             onPress={() => {
               hapticSelection();
               onChange(toggleMood(moods, id));
@@ -29,8 +36,15 @@ export function MoodPicker({ moods, onChange }: Props) {
             accessibilityLabel={label}
             accessibilityState={{ checked: selected, disabled }}
           >
-            <Text style={styles.emoji}>{emoji}</Text>
-            <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
+            <Text style={styles.emoji} maxFontSizeMultiplier={1.8}>
+              {emoji}
+            </Text>
+            <Text
+              style={[styles.label, selected && styles.labelSelected]}
+              maxFontSizeMultiplier={1.8}
+            >
+              {label}
+            </Text>
           </Button>
         );
       })}
@@ -50,6 +64,7 @@ const useStyles = themedStyles((colors) => ({
     borderColor: 'transparent',
     borderRadius: 12,
   },
+  moodLarge: { width: '50%' },
   selected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   disabled: { opacity: 0.35 },
   emoji: { fontSize: 24 },

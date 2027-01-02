@@ -7,8 +7,8 @@ import {
   AppState,
   Keyboard,
   KeyboardAvoidingView,
+  ScrollView,
   TextInput,
-  View,
   type TextInputInstance,
 } from 'react-native';
 
@@ -17,6 +17,7 @@ import { formatDate, toDate, toDateString } from '../dates';
 import { Text } from '../Text';
 import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { getDiary, type Diary } from './diaries';
 import { createDiaryDraft } from './diaryDraft';
 import { MoodPicker } from './MoodPicker';
@@ -57,6 +58,7 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
   const colors = useColors();
   const db = useSQLiteContext();
   const router = useRouter();
+  const large = useLargeText();
   const headerHeight = useHeaderHeight();
   const contentInput = useRef<TextInputInstance>(null);
   const [now] = useState(() => new Date());
@@ -124,7 +126,9 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
                     onPress={typing ? Keyboard.dismiss : confirmRemove}
                     accessibilityRole="button"
                   >
-                    <Text style={styles.actionText}>{typing ? '완료' : '삭제'}</Text>
+                    <Text style={styles.actionText} maxFontSizeMultiplier={1.3}>
+                      {typing ? '완료' : '삭제'}
+                    </Text>
                   </Button>
                 )
               : undefined,
@@ -134,10 +138,18 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
       {typing ? (
         moods.length > 0 && <Text style={styles.moodSummary}>{formatMoods(moods)}</Text>
       ) : (
-        <View style={styles.moods}>
-          <Text style={styles.question}>
+        // 아주 큰 글씨에서는 감정을 반만 보여 주고 스크롤하게 해서 일기를 쓸 자리를 남긴다.
+        <ScrollView
+          style={[styles.moods, large && styles.moodsLarge]}
+          contentContainerStyle={styles.moodsContent}
+          alwaysBounceVertical={false}
+        >
+          <Text style={styles.question} maxFontSizeMultiplier={1.8}>
             {day} 기분은 어떠셨나요?
-            <Text style={styles.hint}> {MAX_MOODS}개까지 골라 보세요.</Text>
+            <Text style={styles.hint} maxFontSizeMultiplier={1.8}>
+              {' '}
+              {MAX_MOODS}개까지 골라 보세요.
+            </Text>
           </Text>
           <MoodPicker
             moods={moods}
@@ -146,10 +158,11 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
               change({ moods: next });
             }}
           />
-        </View>
+        </ScrollView>
       )}
       <TextInput
         style={styles.title}
+        maxFontSizeMultiplier={2.5}
         defaultValue={diary?.title}
         onChangeText={(title) => change({ title })}
         onFocus={() => setFocused('title')}
@@ -182,7 +195,9 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
 
 const useStyles = themedStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  moods: { paddingHorizontal: 16, paddingBottom: 4 },
+  moods: { flexGrow: 0, flexShrink: 0 },
+  moodsLarge: { maxHeight: '50%' },
+  moodsContent: { paddingHorizontal: 16, paddingBottom: 4 },
   question: { paddingHorizontal: 4, paddingBottom: 8, ...type.headline, color: colors.text },
   hint: { ...type.subheadline, fontWeight: '400', color: colors.textTertiary },
   moodSummary: {

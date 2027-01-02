@@ -55,9 +55,11 @@ export function Sheet({ title, canFinish, changed, onCancel, onDone, children }:
         <SafeAreaView style={styles.sheet}>
           <View style={styles.header}>
             <Button style={styles.action} onPress={close} accessibilityRole="button">
-              <Text style={styles.cancel}>취소</Text>
+              <Text style={styles.cancel} maxFontSizeMultiplier={1.5}>
+                취소
+              </Text>
             </Button>
-            <Text style={styles.heading} accessibilityRole="header">
+            <Text style={styles.heading} maxFontSizeMultiplier={1.5} accessibilityRole="header">
               {title}
             </Text>
             <Button
@@ -66,7 +68,9 @@ export function Sheet({ title, canFinish, changed, onCancel, onDone, children }:
               disabled={!canFinish}
               accessibilityRole="button"
             >
-              <Text style={styles.done}>완료</Text>
+              <Text style={styles.done} maxFontSizeMultiplier={1.5}>
+                완료
+              </Text>
             </Button>
           </View>
           <ScrollView

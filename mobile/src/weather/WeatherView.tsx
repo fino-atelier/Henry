@@ -5,6 +5,7 @@ import { formatDate, formatTime } from '../dates';
 import { Text } from '../Text';
 import { themedStyles } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { fullName } from './region';
 import { describe, formatDegrees, localHour, localTime, type Weather } from './weather';
 import { WeatherIcon } from './WeatherIcon';
@@ -13,6 +14,7 @@ type Props = { weather: Weather; now: Date; onChangeRegion: () => void };
 
 export function WeatherView({ weather, now, onChangeRegion }: Props) {
   const styles = useStyles();
+  const large = useLargeText();
   const { current, hours, days, region, source } = weather;
   const hour = localHour(current.observedAt);
   const today = days[0];
@@ -25,7 +27,7 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
   return (
     <>
       <Button
-        style={styles.region}
+        style={[styles.region, large && styles.wrap]}
         onPress={onChangeRegion}
         accessibilityRole="button"
         accessibilityHint="다른 지역을 고릅니다"
@@ -60,8 +62,10 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
       </ScrollView>
 
       {days.map((day) => (
-        <View key={day.date} style={styles.day} accessible>
-          <Text style={styles.dayName}>{formatDate(day.date, now)}</Text>
+        <View key={day.date} style={[styles.day, large && styles.wrap]} accessible>
+          <Text style={[styles.dayName, large && styles.dayNameLarge]}>
+            {formatDate(day.date, now)}
+          </Text>
           <Text style={styles.small}>{formatChance(day.precipitationChance)}</Text>
           <WeatherIcon condition={day} size={24} />
           <Text style={styles.range}>
@@ -82,6 +86,7 @@ const formatChance = (chance: number | null) => (chance === null ? '' : `강수 
 
 const useStyles = themedStyles((colors) => ({
   region: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8 },
+  wrap: { flexWrap: 'wrap', paddingVertical: 8 },
   regionName: { flexShrink: 1, ...type.headline, color: colors.text },
   change: { ...type.subheadline, color: colors.accent },
   now: { flexDirection: 'row', alignItems: 'center', gap: 20, marginVertical: 12 },
@@ -101,6 +106,7 @@ const useStyles = themedStyles((colors) => ({
     borderTopColor: colors.separator,
   },
   dayName: { flex: 1, ...type.callout, color: colors.text },
+  dayNameLarge: { flex: 0, width: '100%' },
   range: { minWidth: 84, textAlign: 'right', ...type.callout, color: colors.text },
   source: { marginTop: 12, marginBottom: 24, ...type.footnote, color: colors.textTertiary },
 }));

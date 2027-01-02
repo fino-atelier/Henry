@@ -107,6 +107,7 @@ const useStyles = themedStyles((colors) => ({
   },
   row: {
     minHeight: 48,
+    paddingVertical: 8,
     justifyContent: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.separator,

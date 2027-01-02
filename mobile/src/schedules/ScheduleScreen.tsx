@@ -10,6 +10,7 @@ import { formatDate, toDateString } from '../dates';
 import { Text } from '../Text';
 import { themedStyles } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { formatPeriod, includesDate, newPeriod, type Period } from './period';
@@ -24,6 +25,7 @@ import { ScheduleSheet } from './ScheduleSheet';
 
 export function ScheduleScreen() {
   const styles = useStyles();
+  const large = useLargeText();
   const db = useSQLiteContext();
   const [now] = useNow();
   const today = toDateString(now);
@@ -80,7 +82,9 @@ export function ScheduleScreen() {
           일정
         </Text>
         <Button style={styles.add} onPress={() => setEditing('new')} accessibilityRole="button">
-          <Text style={styles.addText}>새 일정</Text>
+          <Text style={styles.addText} maxFontSizeMultiplier={2}>
+            새 일정
+          </Text>
         </Button>
       </View>
 
@@ -107,27 +111,29 @@ export function ScheduleScreen() {
           </>
         }
         renderItem={({ item }) => (
-          <View style={styles.row}>
-            <View style={styles.content}>
+          <View style={[styles.row, large && styles.rowLarge]}>
+            <View style={[styles.content, large && styles.contentLarge]}>
               <Text style={styles.title}>{item.title}</Text>
               <Text style={styles.period}>{formatPeriod(item.period, now)}</Text>
             </View>
-            <Button
-              style={styles.action}
-              onPress={() => setEditing(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.title} 수정`}
-            >
-              <Text style={styles.edit}>수정</Text>
-            </Button>
-            <Button
-              style={styles.action}
-              onPress={() => confirmRemove(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.title} 삭제`}
-            >
-              <Text style={styles.remove}>삭제</Text>
-            </Button>
+            <View style={styles.actions}>
+              <Button
+                style={styles.action}
+                onPress={() => setEditing(item)}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title} 수정`}
+              >
+                <Text style={styles.edit}>수정</Text>
+              </Button>
+              <Button
+                style={styles.action}
+                onPress={() => confirmRemove(item)}
+                accessibilityRole="button"
+                accessibilityLabel={`${item.title} 삭제`}
+              >
+                <Text style={styles.remove}>삭제</Text>
+              </Button>
+            </View>
           </View>
         )}
         ListEmptyComponent={
@@ -172,9 +178,12 @@ const useStyles = themedStyles((colors) => ({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.separator,
   },
+  rowLarge: { flexDirection: 'column', alignItems: 'stretch', gap: 0 },
   content: { flex: 1, gap: 4, paddingVertical: 14 },
+  contentLarge: { flex: 0 },
   title: { ...type.body, color: colors.text },
   period: { ...type.subheadline, color: colors.textTertiary },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   edit: { ...type.subheadline, color: colors.textSecondary },
   remove: { ...type.subheadline, fontWeight: '600', color: colors.accent },

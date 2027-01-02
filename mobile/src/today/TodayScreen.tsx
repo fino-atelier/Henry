@@ -18,6 +18,7 @@ import { themedStyles, useColors } from '../theme';
 import { TodoItem } from '../todos/TodoItem';
 import { listTodos, pickToday, setTodoDone, type Todo } from '../todos/todos';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { getRegion } from '../weather/region';
@@ -28,6 +29,7 @@ import { WeatherStatus } from '../weather/WeatherStatus';
 
 export function TodayScreen() {
   const styles = useStyles();
+  const large = useLargeText();
   const colors = useColors();
   const router = useRouter();
   const db = useSQLiteContext();
@@ -139,7 +141,7 @@ export function TodayScreen() {
               {diary ? (
                 <>
                   {headline(diary) !== '' && (
-                    <Text style={styles.title} numberOfLines={1}>
+                    <Text style={styles.title} numberOfLines={large ? 3 : 1}>
                       {headline(diary)}
                     </Text>
                   )}
@@ -175,7 +177,9 @@ function Section({ title, onPress, children }: SectionProps) {
           accessibilityRole="button"
           accessibilityLabel={`${title} 모두 보기`}
         >
-          <Text style={styles.moreText}>모두 보기</Text>
+          <Text style={styles.moreText} maxFontSizeMultiplier={2}>
+            모두 보기
+          </Text>
         </Button>
       </Button>
       {children}
