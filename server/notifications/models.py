@@ -60,6 +60,7 @@ class Notification(models.Model):
     trigger = models.CharField("보낸 방법", max_length=10, choices=Trigger)
     title = models.CharField("제목", max_length=50)
     body = models.CharField("내용", max_length=300)
+    alarm = models.BooleanField("경보음", default=True)
 
     nationwide = models.BooleanField("전국", default=False)
     # weather/regions.json의 id. 비어 있다고 전국은 아니다.
@@ -82,8 +83,10 @@ class Notification(models.Model):
         verbose_name="보낸 사람",
     )
     created_at = models.DateTimeField("만든 시각", auto_now_add=True)
-    # 아직 푸시를 연결하지 않아 늘 비어 있다.
+    # 아직 시험 발송만 휴대폰으로 보내므로, 나머지는 비어 있다.
     sent_at = models.DateTimeField("보낸 시각", null=True, blank=True)
+    delivered = models.PositiveIntegerField("보낸 휴대폰 수", default=0)
+    error = models.CharField("보내지 못한 이유", max_length=200, blank=True)
 
     class Meta:
         verbose_name = "발송 기록"
@@ -92,6 +95,11 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def breaks_focus(self):
+        """방해 금지 모드에서도 보여줄지. 바로 행동해야 하는 알림만 그렇게 한다."""
+        return self.alarm and self.source in (Source.EARTHQUAKES, Source.TSUNAMIS)
 
     def devices(self):
         if self.trigger == self.Trigger.TEST:

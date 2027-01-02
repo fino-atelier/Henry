@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const field = (name) => document.querySelector(`#content-main [name="${name}"]`);
   const [template, source, title, body] = ["template", "source", "title", "body"].map(field);
   const action = field("action");
+  const alarm = field("alarm");
   let chosen = template.value;
   let written = action.value;
 
@@ -23,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (next.source) source.value = next.source;
     title.value = next.title;
     body.value = next.body;
+    alarm.checked = next.alarm;
     action.value = written = "";
   });
 

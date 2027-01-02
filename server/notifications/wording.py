@@ -29,6 +29,8 @@ class Template:
     # 비어 있으면 어느 종류에나 쓴다.
     source: str = ""
     auto: bool = True
+    # 해제나 정정처럼 급하지 않은 알림은 일반 알림 소리로 보낸다.
+    alarm: bool = True
 
 
 TEMPLATES = {
@@ -50,6 +52,7 @@ TEMPLATES = {
         ("고른 지역의 [특보]가 해제됐어요.",),
         Source.WARNINGS,
         auto=False,
+        alarm=False,
     ),
     "earthquake": Template(
         "지진",
@@ -90,18 +93,21 @@ TEMPLATES = {
         "지진해일 해제",
         ("[해당 지역]의 지진해일 특보가 해제됐어요.", "[당부사항]"),
         Source.TSUNAMIS,
+        alarm=False,
     ),
     "correction": Template(
         "정정",
         "정정 안내",
         ("앞서 보낸 '[알림 제목]' 알림을 바로잡아요.", "[바른 내용]"),
         auto=False,
+        alarm=False,
     ),
     "cancel": Template(
         "취소",
         "알림 취소 안내",
         ("앞서 보낸 '[알림 제목]' 알림은 잘못 보낸 것이에요.", "불편을 드려 죄송해요."),
         auto=False,
+        alarm=False,
     ),
     "test": Template(
         "시험",
@@ -120,7 +126,7 @@ _NAMES = {
 
 
 def write(name, **values):
-    """빈칸을 채운 제목과 내용. 빈칸의 띄어쓰기는 이름에서 밑줄로 쓴다(발생_시각)."""
+    """빈칸을 채운 제목과 내용, 경보음을 쓸지. 빈칸의 띄어쓰기는 이름에서 밑줄로 쓴다(발생_시각)."""
     template = TEMPLATES[name]
     values = {key.replace("_", " "): value for key, value in values.items()}
 
@@ -137,6 +143,7 @@ def write(name, **values):
     return {
         "title": fill(template.title),
         "body": body if len(body) <= limit else body[: limit - 1] + "…",
+        "alarm": template.alarm,
     }
 
 

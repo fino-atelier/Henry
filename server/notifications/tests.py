@@ -11,7 +11,7 @@ from alerts.management.commands.watch_alerts import notify
 from alerts.models import EarthquakeReport, TsunamiReport, WarningReport
 from alerts.zones import ZONES, Zone
 
-from . import auto
+from . import auto, push
 from .actions import EARTHQUAKE_ACTION, TSUNAMI_ACTION, WARNING_ACTIONS, for_warning
 from .models import AutoSend, Device, Notification, Source
 from .wording import TEMPLATES, write
@@ -230,6 +230,12 @@ class AdminTests(TestCase):
         self.assertContains(response, "2대에 보내기")
         self.assertEqual(response.context["preview_area"], "서울특별시 전체")
 
+    def test_tells_whether_it_breaks_through_focus(self):
+        quake = {"template": "free", "source": Source.EARTHQUAKES, "magnitude": 3}
+        self.assertContains(self.post("preview", **quake, alarm="on"), "이때도 바로 보여줌")
+        self.assertContains(self.post("preview", **quake), "경보음이 꺼져 있음")
+        self.assertContains(self.post("preview", alarm="on"), "지진과 지진해일만 보여줌")
+
     def test_sends_once_even_if_pressed_twice(self):
         for _ in range(2):
             response = self.post("send")
@@ -245,10 +251,29 @@ class AdminTests(TestCase):
     def test_test_goes_only_to_testers(self):
         tester = device(is_tester=True, warnings=False)
         device(region="KR-1111000000")
-        self.assertContains(self.post("test"), "시험 발송을 기록에 남겼습니다")
+        tickets = [{"status": "ok", "id": "1"}]
+        with (
+            patch.object(push.time, "sleep"),
+            patch.object(push, "_post", side_effect=[tickets, {"1": {"status": "ok"}}]) as post,
+        ):
+            self.assertContains(self.post("test"), "1대에 시험 알림을 보냈습니다.")
+        self.assertEqual(post.call_args_list[0].args[1][0]["to"], (tester.token,))
         notification = Notification.objects.get()
         self.assertEqual(notification.trigger, Trigger.TEST)
         self.assertEqual(list(notification.devices()), [tester])
+
+    def test_test_explains_problems(self):
+        self.assertContains(self.post("test"), "시험용 휴대폰이 없습니다")
+        device(is_tester=True)
+        with patch.object(push, "_post", side_effect=TimeoutError):
+            self.assertContains(self.post("test"), "보내지 못했습니다. TimeoutError 1대")
+
+    def test_real_sending_is_not_connected_yet(self):
+        device(region="KR-1111000000")
+        with patch.object(push, "_post") as post:
+            self.post("send", alarm="on")
+        post.assert_not_called()
+        self.assertTrue(Notification.objects.get().alarm)
 
     def test_includes_regions_hidden_from_the_list(self):
         device(region="KR-3611000000")

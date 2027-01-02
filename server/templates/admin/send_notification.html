@@ -13,7 +13,7 @@
 
 {% block content %}
     <div id="content-main" class="max-w-3xl">
-        {% include "unfold/helpers/messages/warning.html" with message="아직 푸시를 연결하지 않았습니다. 보내도 기록만 남고 휴대폰으로 가지 않습니다." %}
+        {% include "unfold/helpers/messages/warning.html" with message="지금은 시험 발송만 휴대폰으로 갑니다. 시험용이 아닌 휴대폰에 보내면 기록만 남습니다." %}
 
         <form method="post" novalidate>
             {% csrf_token %}
@@ -33,6 +33,14 @@
                             <tr>
                                 <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">내용</th>
                                 <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{{ preview.body|linebreaksbr }}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">소리</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{% if preview.alarm %}경보음{% else %}일반 알림 소리{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">방해 금지 모드</th>
+                                <td class="border-t border-base-200 dark:border-base-800 py-2 text-important">{% if preview.breaks_focus %}이때도 바로 보여줌{% elif preview.alarm %}보여주지 않음 (지진과 지진해일만 보여줌){% else %}보여주지 않음 (경보음이 꺼져 있음){% endif %}</td>
                             </tr>
                             <tr>
                                 <th class="border-t border-base-200 dark:border-base-800 font-normal py-2 text-start w-1/4">지역</th>

@@ -2,12 +2,13 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, type ReactNode } from 'react';
-import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '../Button';
 import { removeAllData } from '../database';
 import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
 import { getPreferences, savePreference, type Preferences } from '../notifications/preferences';
+import { usePush } from '../notifications/PushProvider';
 import { Text } from '../Text';
 import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
@@ -28,6 +29,7 @@ export function SettingsScreen() {
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
   const minMagnitude = useStoredData('settings', getMinMagnitude, '설정을 불러오지 못했습니다');
   const preferences = useStoredData('settings', getPreferences, '알림 설정을 불러오지 못했습니다');
+  const { permission, failed, ask } = usePush();
   const removing = useRef(false);
 
   async function chooseMagnitude(magnitude: number) {
@@ -43,6 +45,15 @@ export function SettingsScreen() {
       await savePreference(db, name, enabled);
     } catch {
       Alert.alert('저장하지 못했습니다', '잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  async function allowNotifications() {
+    try {
+      if (permission === 'undecided') await ask();
+      else await Linking.openSettings();
+    } catch {
+      Alert.alert('알림을 켜지 못했습니다', '잠시 후 다시 시도해 주세요.');
     }
   }
 
@@ -101,9 +112,29 @@ export function SettingsScreen() {
 
       <Section title="알림">
         <Text style={styles.note}>
-          알림 기능은 아직 준비하고 있어요. 지금 고르면 알림이 시작될 때 그대로 적용돼요. 기상특보는
-          위에서 고른 지역의 것만 알려드려요.
+          알림은 아직 시험하고 있어요. 지금 고르면 실제 경보 알림이 시작될 때 그대로 적용돼요.
+          기상특보는 위에서 고른 지역의 것만 알려드려요.
         </Text>
+        {permission === 'unavailable' && (
+          <Text style={styles.note}>Android에서는 아직 알림을 받을 수 없어요.</Text>
+        )}
+        {(permission === 'undecided' || permission === 'denied') && (
+          <Button style={styles.row} onPress={allowNotifications} accessibilityRole="button">
+            <Text style={styles.label}>
+              {permission === 'undecided'
+                ? '이 휴대폰에서 알림 받기'
+                : '휴대폰에서 알림이 꺼져 있어요'}
+            </Text>
+            <Text style={styles.link}>
+              {permission === 'undecided' ? '알림 켜기' : '설정 열기'}
+            </Text>
+          </Button>
+        )}
+        {permission === 'allowed' && failed && (
+          <Text style={styles.note} accessibilityLiveRegion="polite">
+            알림 설정을 서버에 전하지 못했어요. 인터넷에 연결한 뒤 앱을 다시 열면 다시 시도해요.
+          </Text>
+        )}
         {preferences &&
           NOTIFICATIONS.map(({ name, label }) => (
             <View key={name} style={styles.row}>
@@ -149,7 +180,8 @@ export function SettingsScreen() {
 
       <Section title="데이터">
         <Text style={styles.note}>
-          할 일, 일정, 일기는 이 휴대폰에만 저장됩니다. Henry 서버로 보내지 않습니다.
+          할 일, 일정, 일기는 이 휴대폰에만 저장됩니다. Henry 서버로 보내지 않습니다. 알림을 켜면
+          알림용 주소와 고른 지역, 알림 설정만 서버에 저장합니다.
         </Text>
         <Button style={styles.row} onPress={confirmRemoveAll} accessibilityRole="button">
           <Text style={styles.remove}>모든 데이터 삭제</Text>
