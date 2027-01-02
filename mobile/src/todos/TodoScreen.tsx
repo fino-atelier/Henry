@@ -9,6 +9,7 @@ import { KeyboardDoneBar } from '../KeyboardDoneBar';
 import { Text } from '../Text';
 import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import type { Due } from './due';
@@ -19,6 +20,7 @@ import { addTodo, listTodos, removeTodo, setTodoDone, updateTodo, type Todo } fr
 
 export function TodoScreen() {
   const styles = useStyles();
+  const large = useLargeText();
   const colors = useColors();
   const db = useSQLiteContext();
   // undefined는 아직 불러오는 중이라는 뜻이다. 빈 목록([])과 구분한다.
@@ -76,48 +78,55 @@ export function TodoScreen() {
     ]);
   }
 
+  const form = (
+    <>
+      <Text style={styles.heading} accessibilityRole="header">
+        할 일
+      </Text>
+      <Text style={styles.summary}>{remaining}개 남음</Text>
+
+      <View style={[styles.form, large && styles.formLarge]}>
+        <TextInput
+          style={[styles.input, large && styles.inputLarge]}
+          value={draft}
+          onChangeText={setDraft}
+          onSubmitEditing={handleAdd}
+          // 여러 개를 이어서 추가하도록 키보드를 닫지 않는다. 키보드 위의 '완료'로 닫는다.
+          submitBehavior="submit"
+          returnKeyType="done"
+          placeholder="할 일을 입력하세요"
+          placeholderTextColor={colors.textTertiary}
+          accessibilityLabel="새 할 일"
+        />
+        <Button
+          style={[styles.add, !canAdd && styles.addDisabled]}
+          onPress={handleAdd}
+          disabled={!canAdd}
+          accessibilityRole="button"
+        >
+          <Text style={styles.addText}>추가</Text>
+        </Button>
+      </View>
+
+      <DueChips
+        due={draftDue}
+        now={now}
+        onChange={setDraftDue}
+        onOpenSheet={() => openSheet('new')}
+      />
+    </>
+  );
+
   return (
     <>
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-        <Text style={styles.heading} accessibilityRole="header">
-          할 일
-        </Text>
-        <Text style={styles.summary}>{remaining}개 남음</Text>
-
-        <View style={styles.form}>
-          <TextInput
-            style={styles.input}
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={handleAdd}
-            // 여러 개를 이어서 추가하도록 키보드를 닫지 않는다. 키보드 위의 '완료'로 닫는다.
-            submitBehavior="submit"
-            returnKeyType="done"
-            placeholder="할 일을 입력하세요"
-            placeholderTextColor={colors.textTertiary}
-            accessibilityLabel="새 할 일"
-          />
-          <Button
-            style={[styles.add, !canAdd && styles.addDisabled]}
-            onPress={handleAdd}
-            disabled={!canAdd}
-            accessibilityRole="button"
-          >
-            <Text style={styles.addText}>추가</Text>
-          </Button>
-        </View>
-
-        <DueChips
-          due={draftDue}
-          now={now}
-          onChange={setDraftDue}
-          onOpenSheet={() => openSheet('new')}
-        />
-
+        {!large && form}
         <Animated.FlatList
           // 순서가 바뀌면 항목이 새 자리로 미끄러지듯 움직인다.
           itemLayoutAnimation={LinearTransition.springify()}
           data={todos}
+          // 아주 큰 글씨에서는 입력 칸이 화면을 거의 다 차지해서 목록과 함께 스크롤한다.
+          ListHeaderComponent={large ? form : undefined}
           keyExtractor={(todo) => String(todo.id)}
           keyboardShouldPersistTaps="handled"
           // 마지막 항목이 아래쪽 탭에 가려지지 않게 iPhone이 여백을 넣어 준다.
@@ -156,6 +165,7 @@ const useStyles = themedStyles((colors) => ({
   heading: { marginTop: 16, ...type.largeTitle, color: colors.text },
   summary: { marginTop: 4, ...type.subheadline, color: colors.textTertiary },
   form: { flexDirection: 'row', gap: 8, marginTop: 20 },
+  formLarge: { flexDirection: 'column' },
   input: {
     flex: 1,
     minHeight: 48,
@@ -166,10 +176,13 @@ const useStyles = themedStyles((colors) => ({
     ...type.body,
     color: colors.text,
   },
+  inputLarge: { flex: 0 },
   add: {
     minHeight: 48,
+    alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
+    paddingVertical: 6,
     borderRadius: 10,
     backgroundColor: colors.accentFill,
   },

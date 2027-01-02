@@ -135,7 +135,10 @@ export function SettingsScreen() {
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={`규모 ${magnitude.toFixed(1)} 이상`}
               >
-                <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>
+                <Text
+                  style={[styles.choiceText, selected && styles.choiceTextSelected]}
+                  maxFontSizeMultiplier={1.5}
+                >
                   {magnitude.toFixed(1)}
                 </Text>
               </Button>
@@ -208,8 +211,8 @@ const useStyles = themedStyles((colors) => ({
   choiceSelected: { borderColor: colors.accentFill, backgroundColor: colors.accentFill },
   choiceText: { ...type.body, color: colors.text },
   choiceTextSelected: { fontWeight: '700', color: colors.onAccent },
-  label: { ...type.body, color: colors.text },
+  label: { flexShrink: 1, ...type.body, color: colors.text },
   value: { ...type.body, color: colors.textTertiary },
   link: { flexShrink: 1, textAlign: 'right', ...type.body, color: colors.accent },
-  remove: { ...type.headline, color: colors.danger },
+  remove: { flexShrink: 1, ...type.headline, color: colors.danger },
 }));

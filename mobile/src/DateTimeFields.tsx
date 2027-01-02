@@ -5,6 +5,7 @@ import { Button } from './Button';
 import { Text } from './Text';
 import { themedStyles, useColors, useIsDark } from './theme';
 import { type } from './typography';
+import { useLargeText } from './useLargeText';
 
 type ToggleRowProps = {
   label: string;
@@ -16,10 +17,13 @@ type ToggleRowProps = {
 export function ToggleRow({ label, value, on, onToggle }: ToggleRowProps) {
   const styles = useStyles();
   const colors = useColors();
+  const large = useLargeText();
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+      <View style={[styles.texts, large && styles.textsLarge]}>
+        <Text style={styles.label}>{label}</Text>
+        {value && <Text style={[styles.value, large && styles.valueLarge]}>{value}</Text>}
+      </View>
       <Switch
         style={styles.switch}
         value={on}
@@ -74,8 +78,11 @@ const useStyles = themedStyles((colors) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.separator,
   },
+  texts: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  textsLarge: { flexDirection: 'column', alignItems: 'stretch', gap: 0, paddingVertical: 8 },
   label: { ...type.body, color: colors.text },
   value: { flex: 1, textAlign: 'right', ...type.callout, color: colors.textSecondary },
+  valueLarge: { flex: 0, textAlign: 'left' },
   // Switch는 기본값이 위쪽 정렬이라 글자와 가운데를 맞춰 준다.
   switch: { alignSelf: 'center' },
   change: { minHeight: 48, justifyContent: 'center' },

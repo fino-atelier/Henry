@@ -67,6 +67,7 @@ const useStyles = themedStyles((colors) => ({
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
+    paddingVertical: 6,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 22,

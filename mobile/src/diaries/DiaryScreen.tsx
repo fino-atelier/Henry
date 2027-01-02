@@ -11,6 +11,7 @@ import { formatDate, toDateString } from '../dates';
 import { Text } from '../Text';
 import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
+import { useLargeText } from '../useLargeText';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { headline, listDiaries, searchDiaries, type Diary } from './diaries';
@@ -55,7 +56,9 @@ export function DiaryScreen() {
           onPress={() => router.navigate(`/diary/${today}`)}
           accessibilityRole="button"
         >
-          <Text style={styles.addText}>오늘 일기</Text>
+          <Text style={styles.addText} maxFontSizeMultiplier={2}>
+            오늘 일기
+          </Text>
         </Button>
       </View>
 
@@ -105,6 +108,7 @@ export function DiaryScreen() {
 
 function DiaryRow({ diary, now, onPress }: { diary: Diary; now: Date; onPress: () => void }) {
   const styles = useStyles();
+  const large = useLargeText();
   const date = formatDate(diary.date, now);
   const moods = formatMoods(diary.moods);
   const text = headline(diary);
@@ -113,7 +117,7 @@ function DiaryRow({ diary, now, onPress }: { diary: Diary; now: Date; onPress: (
     <Button style={styles.row} onPress={onPress} accessibilityRole="button">
       <Text style={styles.detail}>{moods ? `${date} · ${moods}` : date}</Text>
       {text !== '' && (
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={large ? 3 : 1}>
           {text}
         </Text>
       )}
