@@ -1,0 +1,35 @@
+// GitHub Codespaces에서 Henry를 여는 설정. 쓰는 방법은 docs/CODESPACES.md에 있다.
+{
+  "name": "Henry",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  // docker compose가 Mac용 설정 위에 Codespaces용 설정을 덧씌우게 한다.
+  "remoteEnv": {
+    "COMPOSE_FILE": "compose.yaml:compose.codespaces.yaml",
+    "HOST_IP": "127.0.0.1"
+  },
+  "forwardPorts": [8000, 8001],
+  "portsAttributes": {
+    "8000": { "label": "관리자 화면", "onAutoForward": "silent" },
+    "8001": { "label": "앱이 접속하는 서버", "onAutoForward": "silent" },
+    "8081": { "label": "Expo", "onAutoForward": "silent" }
+  },
+  // 값은 여기에 적지 않는다. GitHub의 내 계정 설정에 저장하면 환경 변수로 들어온다.
+  "secrets": {
+    "DATA_GO_KR_KEY": {
+      "description": "공공데이터포털의 일반 인증키(Decoding)",
+      "documentationUrl": "https://www.data.go.kr"
+    },
+    "DJANGO_SECRET_KEY": { "description": "openssl rand -hex 32로 만든 무작위 값" },
+    "POSTGRES_PASSWORD": { "description": "openssl rand -hex 32로 만든 다른 무작위 값" },
+    "EXPO_TOKEN": {
+      "description": "휴대폰을 터널로 연결할 때 쓰는 Expo 액세스 토큰",
+      "documentationUrl": "https://expo.dev/settings/access-tokens"
+    }
+  }
+}

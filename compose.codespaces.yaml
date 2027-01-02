@@ -1,0 +1,28 @@
+# GitHub Codespaces에서 compose.yaml 위에 덧씌우는 설정. .devcontainer/devcontainer.json이 자동으로 고른다.
+# 휴대폰과 같은 Wi-Fi가 아니므로 앱은 Expo 터널로, 서버는 GitHub이 열어 주는 주소로 접속한다.
+services:
+  mobile:
+    command: sh -c "npm install && npx expo start --tunnel --port 8081"
+    environment:
+      EXPO_TOKEN: ${EXPO_TOKEN:?Codespaces 비밀 값에 EXPO_TOKEN을 넣으세요}
+      EXPO_PUBLIC_API_URL: https://${CODESPACE_NAME:?Codespaces에서 실행하세요}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+    ports: !override
+      - "127.0.0.1:8081:8081"
+
+  # 관리자 화면. 8000번 포트는 비공개로 두어 GitHub에 로그인한 나만 접속한다.
+  server:
+    environment:
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${CODESPACE_NAME}-8000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+
+  # 휴대폰이 접속하도록 공개하는 서버. compose.yaml에서 관리자 화면과 자세한 오류 화면을 껐다.
+  api:
+    environment:
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,${CODESPACE_NAME}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}
+    ports: !override
+      - "127.0.0.1:8001:8000"
+
+  # Mac의 서버와 기상청의 하루 한도를 나눠 쓰므로 천천히 확인한다.
+  alerts:
+    environment:
+      EARTHQUAKE_CHECK_SECONDS: "300"

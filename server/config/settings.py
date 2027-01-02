@@ -16,6 +16,10 @@ EARTHQUAKE_CHECK_SECONDS = int(os.environ.get("EARTHQUAKE_CHECK_SECONDS") or 0)
 # 오류 화면에 내부 정보가 보이므로 개발할 때만 켠다.
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 ALLOWED_HOSTS = [host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if host]
+# 서버 앞의 중계 서버가 주소를 바꿀 때, 로그인 요청을 믿을 수 있는 주소. Codespaces에서 쓴다.
+CSRF_TRUSTED_ORIGINS = [
+    origin for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin
+]
 
 INSTALLED_APPS = [
     "accounts",
