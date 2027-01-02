@@ -1,11 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { ACCENT } from '../../colors';
+import { useColors } from '../../theme';
 
 // sf는 iPhone, md는 Android에 들어 있는 아이콘의 이름이다.
 export default function TabLayout() {
+  const colors = useColors();
   return (
-    <NativeTabs tintColor={ACCENT} disableTransparentOnScrollEdge>
+    <NativeTabs tintColor={colors.accent} disableTransparentOnScrollEdge>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>오늘</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="sun.max" md="sunny" />

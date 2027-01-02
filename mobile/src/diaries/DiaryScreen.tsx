@@ -7,9 +7,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../Button';
 import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
-import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
@@ -17,6 +17,8 @@ import { headline, listDiaries, searchDiaries, type Diary } from './diaries';
 import { formatMoods } from './moods';
 
 export function DiaryScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const [now] = useNow();
   const today = toDateString(now);
@@ -65,7 +67,7 @@ export function DiaryScreen() {
         clearButtonMode="while-editing"
         autoCorrect={false}
         placeholder="일기 검색"
-        placeholderTextColor="#667085"
+        placeholderTextColor={colors.textTertiary}
         accessibilityLabel="일기 검색"
       />
 
@@ -102,6 +104,7 @@ export function DiaryScreen() {
 }
 
 function DiaryRow({ diary, now, onPress }: { diary: Diary; now: Date; onPress: () => void }) {
+  const styles = useStyles();
   const date = formatDate(diary.date, now);
   const moods = formatMoods(diary.moods);
   const text = headline(diary);
@@ -118,41 +121,47 @@ function DiaryRow({ diary, now, onPress }: { diary: Diary; now: Date; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 16,
   },
-  heading: { ...type.largeTitle, color: '#101828' },
+  heading: { ...type.largeTitle, color: colors.text },
   add: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: 10,
-    backgroundColor: ACCENT,
+    backgroundColor: colors.accentFill,
   },
-  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
+  addText: { ...type.callout, fontWeight: '600', color: colors.onAccent },
   search: {
     minHeight: 48,
     marginTop: 16,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#98a2b3',
+    borderColor: colors.border,
     borderRadius: 10,
     ...type.body,
-    color: '#101828',
+    color: colors.text,
   },
   calendar: { marginBottom: 8 },
   row: {
     gap: 4,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
-  title: { ...type.headline, color: '#101828' },
-  detail: { ...type.subheadline, color: '#667085' },
-  empty: { marginTop: 24, textAlign: 'center', ...type.callout, lineHeight: 24, color: '#667085' },
-});
+  title: { ...type.headline, color: colors.text },
+  detail: { ...type.subheadline, color: colors.textTertiary },
+  empty: {
+    marginTop: 24,
+    textAlign: 'center',
+    ...type.callout,
+    lineHeight: 24,
+    color: colors.textTertiary,
+  },
+}));

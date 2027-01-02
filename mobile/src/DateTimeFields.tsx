@@ -2,8 +2,8 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from './Button';
-import { ACCENT } from './colors';
 import { Text } from './Text';
+import { themedStyles, useColors, useIsDark } from './theme';
 import { type } from './typography';
 
 type ToggleRowProps = {
@@ -14,6 +14,8 @@ type ToggleRowProps = {
 };
 
 export function ToggleRow({ label, value, on, onToggle }: ToggleRowProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -22,7 +24,7 @@ export function ToggleRow({ label, value, on, onToggle }: ToggleRowProps) {
         style={styles.switch}
         value={on}
         onValueChange={onToggle}
-        trackColor={{ true: ACCENT }}
+        trackColor={{ true: colors.accentFill }}
         accessibilityLabel={label}
       />
     </View>
@@ -32,6 +34,9 @@ export function ToggleRow({ label, value, on, onToggle }: ToggleRowProps) {
 type PickerProps = { mode: 'date' | 'time'; value: Date; onPick: (picked: Date) => void };
 
 export function Picker({ mode, value, onPick }: PickerProps) {
+  const styles = useStyles();
+  const colors = useColors();
+  const isDark = useIsDark();
   // Android의 선택기는 화면에 끼워 넣을 수 없고 대화상자로만 열린다.
   if (Platform.OS === 'android') {
     return (
@@ -53,27 +58,27 @@ export function Picker({ mode, value, onPick }: PickerProps) {
       value={value}
       onValueChange={(_, picked) => onPick(picked)}
       locale="ko-KR"
-      themeVariant="light"
-      accentColor={ACCENT}
+      themeVariant={isDark ? 'dark' : 'light'}
+      accentColor={colors.accent}
       style={styles.picker}
     />
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     minHeight: 56,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#d0d5dd',
+    borderTopColor: colors.separator,
   },
-  label: { ...type.body, color: '#101828' },
-  value: { flex: 1, textAlign: 'right', ...type.callout, color: '#475467' },
+  label: { ...type.body, color: colors.text },
+  value: { flex: 1, textAlign: 'right', ...type.callout, color: colors.textSecondary },
   // Switch는 기본값이 위쪽 정렬이라 글자와 가운데를 맞춰 준다.
   switch: { alignSelf: 'center' },
   change: { minHeight: 48, justifyContent: 'center' },
-  changeText: { ...type.headline, color: ACCENT },
+  changeText: { ...type.headline, color: colors.accent },
   picker: { alignSelf: 'center' },
-});
+}));

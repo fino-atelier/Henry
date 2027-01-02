@@ -5,7 +5,6 @@ import {
   Modal,
   Platform,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
   type TextInputProps,
@@ -13,9 +12,9 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from './Button';
-import { ACCENT } from './colors';
 import { PrivacyCover } from './PrivacyCover';
 import { Text } from './Text';
+import { themedStyles, useColors } from './theme';
 import { type } from './typography';
 
 type Props = {
@@ -30,6 +29,7 @@ type Props = {
 
 // 화면 아래에서 올라오는 입력 창. 취소를 누르거나, iPhone에서는 쓸어내려 닫는다.
 export function Sheet({ title, canFinish, changed, onCancel, onDone, children }: Props) {
+  const styles = useStyles();
   function close() {
     if (!changed) {
       onCancel();
@@ -87,18 +87,20 @@ export function Sheet({ title, canFinish, changed, onCancel, onDone, children }:
 }
 
 export function SheetInput(props: TextInputProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <TextInput
       style={styles.input}
       returnKeyType="done"
-      placeholderTextColor="#667085"
+      placeholderTextColor={colors.textTertiary}
       {...props}
     />
   );
 }
 
-const styles = StyleSheet.create({
-  sheet: { flex: 1, backgroundColor: '#fff' },
+const useStyles = themedStyles((colors) => ({
+  sheet: { flex: 1, backgroundColor: colors.sheet },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -108,20 +110,20 @@ const styles = StyleSheet.create({
   },
   body: { flex: 1 },
   content: { paddingTop: 8, paddingHorizontal: 20, paddingBottom: 20 },
-  heading: { ...type.headline, color: '#101828' },
+  heading: { ...type.headline, color: colors.text },
   action: { minWidth: 44, minHeight: 52, justifyContent: 'center' },
   right: { alignItems: 'flex-end' },
-  cancel: { ...type.body, color: '#475467' },
-  done: { ...type.headline, color: ACCENT },
+  cancel: { ...type.body, color: colors.textSecondary },
+  done: { ...type.headline, color: colors.accent },
   disabled: { opacity: 0.4 },
   input: {
     minHeight: 48,
     marginBottom: 16,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#98a2b3',
+    borderColor: colors.border,
     borderRadius: 10,
     ...type.body,
-    color: '#101828',
+    color: colors.text,
   },
-});
+}));

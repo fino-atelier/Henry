@@ -5,12 +5,14 @@ import { Alert, FlatList, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '../Button';
 import { getJson } from '../api';
-import { ACCENT } from '../colors';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { fullName, saveRegion, searchRegions, type Region } from './region';
 
 export function RegionScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const db = useSQLiteContext();
   const router = useRouter();
   const [regions, setRegions] = useState<Region[]>();
@@ -71,7 +73,7 @@ export function RegionScreen() {
         clearButtonMode="while-editing"
         autoCorrect={false}
         placeholder="시, 군, 구 이름으로 찾기"
-        placeholderTextColor="#667085"
+        placeholderTextColor={colors.textTertiary}
         accessibilityLabel="지역 검색"
       />
       <FlatList
@@ -91,26 +93,26 @@ export function RegionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
   search: {
     minHeight: 48,
     marginVertical: 12,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#98a2b3',
+    borderColor: colors.border,
     borderRadius: 10,
     ...type.body,
-    color: '#101828',
+    color: colors.text,
   },
   row: {
     minHeight: 48,
     justifyContent: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
-  name: { ...type.body, color: '#101828' },
-  message: { marginTop: 32, textAlign: 'center', ...type.callout, color: '#667085' },
+  name: { ...type.body, color: colors.text },
+  message: { marginTop: 32, textAlign: 'center', ...type.callout, color: colors.textTertiary },
   retry: { alignSelf: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20 },
-  retryText: { ...type.callout, fontWeight: '600', color: ACCENT },
-});
+  retryText: { ...type.callout, fontWeight: '600', color: colors.accent },
+}));

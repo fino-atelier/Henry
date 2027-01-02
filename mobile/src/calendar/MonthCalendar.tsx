@@ -1,12 +1,12 @@
 import { Picker } from '@react-native-picker/picker';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { formatDate } from '../dates';
 import { Text } from '../Text';
+import { themedStyles, useColors, useIsDark } from '../theme';
 import { type } from '../typography';
 import {
   formatMonth,
@@ -18,6 +18,8 @@ import {
 } from './calendar';
 import { MonthPager } from './MonthPager';
 
+const HAT = require('../../assets/hat.png');
+const HAT_DARK = require('../../assets/hat-dark.png');
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
 
 type Props = {
@@ -51,6 +53,10 @@ export function MonthCalendar({
   onMove,
   onSelect,
 }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
+  // 짙은 모자는 검은 바탕에서 보이지 않아, 다크 모드에서는 크림색 모자를 쓴다.
+  const hat = useIsDark() ? HAT_DARK : HAT;
   // 달력 → 월 → 연도 순서로 넓혀 고른다. null이면 달력이고, year는 보고 있는 연도다.
   const [picker, setPicker] = useState<{ view: 'months' | 'years'; year: number } | null>(null);
   const [year, shownMonth] = shown.split('-').map(Number);
@@ -81,6 +87,12 @@ export function MonthCalendar({
 
   const choosingYear = picker?.view === 'years';
   const title = picker ? `${picker.year}년` : formatMonth(months[seen] ?? shown);
+
+  function dayColor(day: number) {
+    if (day === 0) return styles.sunday;
+    if (day === 6) return styles.saturday;
+    return undefined;
+  }
 
   function pressTitle() {
     setPassing(null);
@@ -133,9 +145,7 @@ export function MonthCalendar({
                 >
                   {Number(date.slice(8))}
                 </Text>
-                {mark === 'hat' && marked && (
-                  <Image source={require('../../assets/hat.png')} style={styles.hat} />
-                )}
+                {mark === 'hat' && marked && <Image source={hat} style={styles.hat} />}
               </View>
               {mark === 'dot' && <View style={[styles.dot, marked && styles.dotMarked]} />}
             </Button>
@@ -170,7 +180,7 @@ export function MonthCalendar({
             }
             size={14}
             weight="semibold"
-            tintColor={ACCENT}
+            tintColor={colors.accent}
           />
         </Button>
         {(shown !== today || picker) && (
@@ -205,7 +215,7 @@ export function MonthCalendar({
                 name={{ ios: 'chevron.left', android: 'chevron_left' }}
                 size={20}
                 weight="semibold"
-                tintColor={ACCENT}
+                tintColor={colors.accent}
               />
             </Button>
             <Button
@@ -220,7 +230,7 @@ export function MonthCalendar({
                 name={{ ios: 'chevron.right', android: 'chevron_right' }}
                 size={20}
                 weight="semibold"
-                tintColor={ACCENT}
+                tintColor={colors.accent}
               />
             </Button>
           </>
@@ -307,18 +317,12 @@ export function MonthCalendar({
   );
 }
 
-function dayColor(day: number) {
-  if (day === 0) return styles.sunday;
-  if (day === 6) return styles.saturday;
-  return undefined;
-}
-
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   header: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   title: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  month: { ...type.title3, color: '#101828' },
+  month: { ...type.title3, color: colors.text },
   button: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  today: { ...type.callout, fontWeight: '600', color: ACCENT },
+  today: { ...type.callout, fontWeight: '600', color: colors.accent },
   choices: { flexDirection: 'row', flexWrap: 'wrap', paddingVertical: 8 },
   choice: { width: '25%', alignItems: 'center', paddingVertical: 10 },
   pill: {
@@ -328,9 +332,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 22,
   },
-  wheelItem: { fontSize: type.title2.fontSize, color: '#101828' },
+  wheelItem: { fontSize: type.title2.fontSize, color: colors.text },
   week: { flexDirection: 'row' },
-  weekday: { flex: 1, paddingVertical: 6, textAlign: 'center', ...type.footnote, color: '#475467' },
+  weekday: {
+    flex: 1,
+    paddingVertical: 6,
+    textAlign: 'center',
+    ...type.footnote,
+    color: colors.textSecondary,
+  },
   day: {
     flex: 1,
     minHeight: 44,
@@ -346,15 +356,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 18,
   },
-  circleSelected: { backgroundColor: ACCENT },
-  number: { ...type.body, color: '#101828' },
-  sunday: { color: '#b42318' },
-  saturday: { color: '#175cd3' },
-  otherMonth: { color: '#667085' },
-  numberToday: { fontWeight: '700', color: ACCENT },
-  numberSelected: { fontWeight: '700', color: '#fff' },
+  circleSelected: { backgroundColor: colors.accentFill },
+  number: { ...type.body, color: colors.text },
+  sunday: { color: colors.danger },
+  saturday: { color: colors.saturday },
+  otherMonth: { color: colors.textTertiary },
+  numberToday: { fontWeight: '700', color: colors.accent },
+  numberSelected: { fontWeight: '700', color: colors.onAccent },
   // 모자챙과 숫자 사이를 조금 띄운다.
   hat: { position: 'absolute', top: -3, width: 19, height: 11 },
   dot: { width: 5, height: 5, marginTop: 2, borderRadius: 3 },
-  dotMarked: { backgroundColor: ACCENT },
-});
+  dotMarked: { backgroundColor: colors.accent },
+}));

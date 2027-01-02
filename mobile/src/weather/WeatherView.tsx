@@ -1,9 +1,9 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { formatDate, formatTime } from '../dates';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { fullName } from './region';
 import { describe, formatDegrees, localHour, localTime, type Weather } from './weather';
@@ -12,6 +12,7 @@ import { WeatherIcon } from './WeatherIcon';
 type Props = { weather: Weather; now: Date; onChangeRegion: () => void };
 
 export function WeatherView({ weather, now, onChangeRegion }: Props) {
+  const styles = useStyles();
   const { current, hours, days, region, source } = weather;
   const hour = localHour(current.observedAt);
   const today = days[0];
@@ -79,27 +80,27 @@ export function WeatherView({ weather, now, onChangeRegion }: Props) {
 const formatHour = (hour: number) => `${hour < 12 ? '오전' : '오후'} ${hour % 12 || 12}시`;
 const formatChance = (chance: number | null) => (chance === null ? '' : `강수 ${chance}%`);
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   region: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 8 },
-  regionName: { flexShrink: 1, ...type.headline, color: '#101828' },
-  change: { ...type.subheadline, color: ACCENT },
+  regionName: { flexShrink: 1, ...type.headline, color: colors.text },
+  change: { ...type.subheadline, color: colors.accent },
   now: { flexDirection: 'row', alignItems: 'center', gap: 20, marginVertical: 12 },
-  temperature: { ...type.display, color: '#101828' },
-  label: { ...type.body, color: '#101828' },
-  detail: { marginTop: 4, ...type.subheadline, color: '#475467' },
+  temperature: { ...type.display, color: colors.text },
+  label: { ...type.body, color: colors.text },
+  detail: { marginTop: 4, ...type.subheadline, color: colors.textSecondary },
   hours: { marginTop: 20, marginBottom: 8 },
   hour: { alignItems: 'center', gap: 8, marginRight: 20 },
-  value: { ...type.callout, fontWeight: '600', color: '#101828' },
-  small: { ...type.footnote, color: '#667085' },
+  value: { ...type.callout, fontWeight: '600', color: colors.text },
+  small: { ...type.footnote, color: colors.textTertiary },
   day: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     minHeight: 48,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#d0d5dd',
+    borderTopColor: colors.separator,
   },
-  dayName: { flex: 1, ...type.callout, color: '#101828' },
-  range: { minWidth: 84, textAlign: 'right', ...type.callout, color: '#101828' },
-  source: { marginTop: 12, marginBottom: 24, ...type.footnote, color: '#667085' },
-});
+  dayName: { flex: 1, ...type.callout, color: colors.text },
+  range: { minWidth: 84, textAlign: 'right', ...type.callout, color: colors.text },
+  source: { marginTop: 12, marginBottom: 24, ...type.footnote, color: colors.textTertiary },
+}));

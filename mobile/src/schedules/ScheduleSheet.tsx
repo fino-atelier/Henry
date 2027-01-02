@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Keyboard, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { formatDate, formatTime, toDate } from '../dates';
 import { Picker, ToggleRow } from '../DateTimeFields';
 import { Sheet, SheetInput } from '../Sheet';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { isValid, moveEnd, moveStart, setAllDay, type Period } from './period';
 
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export function ScheduleSheet({ initialTitle, initialPeriod, onCancel, onDone }: Props) {
+  const styles = useStyles();
   const [start] = useState({ title: initialTitle ?? '', period: initialPeriod });
   const [title, setTitle] = useState(start.title);
   const [period, setPeriod] = useState(start.period);
@@ -92,6 +93,7 @@ type RowProps = {
 };
 
 function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
+  const styles = useStyles();
   const value = toDate(date, time);
   const fields = [
     { mode: 'date' as const, text: formatDate(date, new Date()) },
@@ -130,24 +132,24 @@ function DateTimeRow({ label, date, time, open, onOpen, onPick }: RowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     minHeight: 56,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#d0d5dd',
+    borderTopColor: colors.separator,
   },
-  label: { flex: 1, ...type.body, color: '#101828' },
+  label: { flex: 1, ...type.body, color: colors.text },
   field: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#f2f4f7',
+    backgroundColor: colors.field,
   },
-  fieldText: { ...type.callout, color: '#101828' },
-  fieldOpen: { fontWeight: '600', color: ACCENT },
-  error: { paddingBottom: 12, textAlign: 'right', ...type.subheadline, color: '#b42318' },
-});
+  fieldText: { ...type.callout, color: colors.text },
+  fieldOpen: { fontWeight: '600', color: colors.accent },
+  error: { paddingBottom: 12, textAlign: 'right', ...type.subheadline, color: colors.danger },
+}));

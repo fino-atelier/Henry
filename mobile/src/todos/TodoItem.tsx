@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { hapticSuccess } from '../haptics';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { formatDue, isOverdue } from './due';
 import type { Todo } from './todos';
@@ -20,6 +20,8 @@ type Props = {
 };
 
 export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const overdue = todo.due !== null && !todo.done && isOverdue(todo.due, now);
   const dueText = todo.due && `${formatDue(todo.due, now)}${overdue ? ' · 지남' : ''}`;
 
@@ -47,7 +49,7 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
                 name={{ ios: 'checkmark', android: 'check' }}
                 size={14}
                 weight="bold"
-                tintColor="#fff"
+                tintColor={colors.onAccent}
               />
             </Animated.View>
           )}
@@ -81,32 +83,32 @@ export function TodoItem({ todo, now, onToggle, onEdit, onRemove }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     // 수정하려다 삭제를 누르지 않게 버튼 사이를 띄운다.
     gap: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
   box: {
     width: 24,
     height: 24,
     borderWidth: 2,
-    borderColor: '#667085',
+    borderColor: colors.textTertiary,
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxDone: { backgroundColor: ACCENT, borderColor: ACCENT },
+  boxDone: { backgroundColor: colors.accentFill, borderColor: colors.accentFill },
   content: { flex: 1, gap: 4 },
-  title: { ...type.body, color: '#101828' },
-  titleDone: { color: '#667085', textDecorationLine: 'line-through' },
-  due: { ...type.subheadline, color: '#667085' },
-  overdue: { fontWeight: '600', color: '#b42318' },
+  title: { ...type.body, color: colors.text },
+  titleDone: { color: colors.textTertiary, textDecorationLine: 'line-through' },
+  due: { ...type.subheadline, color: colors.textTertiary },
+  overdue: { fontWeight: '600', color: colors.danger },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  edit: { ...type.subheadline, color: '#475467' },
-  remove: { ...type.subheadline, fontWeight: '600', color: ACCENT },
-});
+  edit: { ...type.subheadline, color: colors.textSecondary },
+  remove: { ...type.subheadline, fontWeight: '600', color: colors.accent },
+}));

@@ -6,9 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../Button';
 import { visibleRange } from '../calendar/calendar';
 import { MonthCalendar } from '../calendar/MonthCalendar';
-import { ACCENT } from '../colors';
 import { formatDate, toDateString } from '../dates';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
@@ -23,6 +23,7 @@ import {
 import { ScheduleSheet } from './ScheduleSheet';
 
 export function ScheduleScreen() {
+  const styles = useStyles();
   const db = useSQLiteContext();
   const [now] = useNow();
   const today = toDateString(now);
@@ -146,36 +147,36 @@ export function ScheduleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 16,
   },
-  heading: { ...type.largeTitle, color: '#101828' },
+  heading: { ...type.largeTitle, color: colors.text },
   add: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: 10,
-    backgroundColor: ACCENT,
+    backgroundColor: colors.accentFill,
   },
-  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
-  selected: { marginTop: 16, marginBottom: 4, ...type.headline, color: '#101828' },
+  addText: { ...type.callout, fontWeight: '600', color: colors.onAccent },
+  selected: { marginTop: 16, marginBottom: 4, ...type.headline, color: colors.text },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
   content: { flex: 1, gap: 4, paddingVertical: 14 },
-  title: { ...type.body, color: '#101828' },
-  period: { ...type.subheadline, color: '#667085' },
+  title: { ...type.body, color: colors.text },
+  period: { ...type.subheadline, color: colors.textTertiary },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  edit: { ...type.subheadline, color: '#475467' },
-  remove: { ...type.subheadline, fontWeight: '600', color: ACCENT },
-  empty: { marginTop: 24, textAlign: 'center', ...type.callout, color: '#667085' },
-});
+  edit: { ...type.subheadline, color: colors.textSecondary },
+  remove: { ...type.subheadline, fontWeight: '600', color: colors.accent },
+  empty: { marginTop: 24, textAlign: 'center', ...type.callout, color: colors.textTertiary },
+}));

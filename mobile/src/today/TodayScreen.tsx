@@ -6,7 +6,6 @@ import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { toDate, toDateString } from '../dates';
 import { getDiary, headline } from '../diaries/diaries';
 import { formatMoods } from '../diaries/moods';
@@ -15,6 +14,7 @@ import { EARTHQUAKES_PATH, getMinMagnitude, useEarthquakes } from '../earthquake
 import { formatPeriod, includesDate } from '../schedules/period';
 import { listSchedules } from '../schedules/schedules';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { TodoItem } from '../todos/TodoItem';
 import { listTodos, pickToday, setTodoDone, type Todo } from '../todos/todos';
 import { type } from '../typography';
@@ -27,6 +27,8 @@ import { WeatherCard } from '../weather/WeatherCard';
 import { WeatherStatus } from '../weather/WeatherStatus';
 
 export function TodayScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const db = useSQLiteContext();
   const [now, refresh] = useNow();
@@ -77,7 +79,7 @@ export function TodayScreen() {
           <SymbolView
             name={{ ios: 'gearshape', android: 'settings' }}
             size={26}
-            tintColor="#475467"
+            tintColor={colors.textSecondary}
           />
         </Button>
       </View>
@@ -88,7 +90,7 @@ export function TodayScreen() {
         contentContainerStyle={styles.scroll}
         refreshControl={
           <RefreshControl
-            tintColor={ACCENT}
+            tintColor={colors.accent}
             // 앱으로 돌아와 저절로 받을 때는 표시하지 않는다.
             refreshing={(loading || earthquakesLoading) && pulledAt === now}
             onRefresh={() => setPulledAt(refresh())}
@@ -159,6 +161,7 @@ export function TodayScreen() {
 type SectionProps = { title: string; onPress: () => void; children: ReactNode };
 
 function Section({ title, onPress, children }: SectionProps) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       {/* 줄 전체를 누를 수 있지만, VoiceOver는 제목과 버튼을 따로 읽는다. */}
@@ -180,8 +183,8 @@ function Section({ title, onPress, children }: SectionProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,8 +193,8 @@ const styles = StyleSheet.create({
   },
   // 누르는 곳은 넓게 두고, 톱니바퀴는 오른쪽 끝에 맞춘다.
   settings: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
-  heading: { ...type.largeTitle, color: '#101828' },
-  date: { marginTop: 4, marginBottom: 12, ...type.subheadline, color: '#667085' },
+  heading: { ...type.largeTitle, color: colors.text },
+  date: { marginTop: 4, marginBottom: 12, ...type.subheadline, color: colors.textTertiary },
   scroll: { paddingBottom: 24 },
   section: { marginTop: 24 },
   sectionHeader: {
@@ -200,18 +203,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: 44,
   },
-  sectionTitle: { ...type.title3, color: '#101828' },
+  sectionTitle: { ...type.title3, color: colors.text },
   more: { minHeight: 44, justifyContent: 'center' },
-  moreText: { ...type.subheadline, color: ACCENT },
+  moreText: { ...type.subheadline, color: colors.accent },
   row: {
     gap: 4,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
-  title: { ...type.body, color: '#101828' },
-  detail: { ...type.subheadline, color: '#667085' },
-  write: { ...type.body, color: ACCENT },
-  empty: { paddingVertical: 10, ...type.callout, color: '#667085' },
-  others: { marginTop: 10, ...type.subheadline, color: '#667085' },
-});
+  title: { ...type.body, color: colors.text },
+  detail: { ...type.subheadline, color: colors.textTertiary },
+  write: { ...type.body, color: colors.accent },
+  empty: { paddingVertical: 10, ...type.callout, color: colors.textTertiary },
+  others: { marginTop: 10, ...type.subheadline, color: colors.textTertiary },
+}));

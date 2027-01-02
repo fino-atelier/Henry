@@ -7,16 +7,15 @@ import {
   AppState,
   Keyboard,
   KeyboardAvoidingView,
-  StyleSheet,
   TextInput,
   View,
   type TextInputInstance,
 } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { formatDate, toDate, toDateString } from '../dates';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { getDiary, type Diary } from './diaries';
 import { createDiaryDraft } from './diaryDraft';
@@ -54,6 +53,8 @@ export function DiaryEditScreen() {
 }
 
 function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
+  const styles = useStyles();
+  const colors = useColors();
   const db = useSQLiteContext();
   const router = useRouter();
   const headerHeight = useHeaderHeight();
@@ -159,7 +160,7 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
         onSubmitEditing={() => contentInput.current?.focus()}
         returnKeyType="next"
         placeholder={`${day}을 한 줄로 남긴다면?`}
-        placeholderTextColor="#667085"
+        placeholderTextColor={colors.textTertiary}
         accessibilityLabel="일기 제목"
       />
       <TextInput
@@ -172,19 +173,24 @@ function DiaryEditor({ date, diary }: { date: string; diary: Diary | null }) {
         multiline
         textAlignVertical="top"
         placeholder={`${day} 하루는 어떠셨나요?\n기억하고 싶은 순간을 편하게 적어 보세요.`}
-        placeholderTextColor="#667085"
+        placeholderTextColor={colors.textTertiary}
         accessibilityLabel="일기 내용"
       />
     </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff' },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background },
   moods: { paddingHorizontal: 16, paddingBottom: 4 },
-  question: { paddingHorizontal: 4, paddingBottom: 8, ...type.headline, color: '#101828' },
-  hint: { ...type.subheadline, fontWeight: '400', color: '#667085' },
-  moodSummary: { paddingHorizontal: 20, paddingTop: 8, ...type.subheadline, color: '#475467' },
+  question: { paddingHorizontal: 4, paddingBottom: 8, ...type.headline, color: colors.text },
+  hint: { ...type.subheadline, fontWeight: '400', color: colors.textTertiary },
+  moodSummary: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    ...type.subheadline,
+    color: colors.textSecondary,
+  },
   title: {
     // 제목이 아주 길어도 내용을 쓸 자리를 남긴다.
     maxHeight: 140,
@@ -193,7 +199,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     ...type.title2,
     lineHeight: 28,
-    color: '#101828',
+    color: colors.text,
   },
   content: {
     flex: 1,
@@ -202,8 +208,8 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     ...type.body,
     lineHeight: 26,
-    color: '#101828',
+    color: colors.text,
   },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  actionText: { ...type.headline, color: ACCENT },
-});
+  actionText: { ...type.headline, color: colors.accent },
+}));
