@@ -9,6 +9,7 @@ from unfold.decorators import display
 from alerts.admin import ReadOnlyAdmin
 from weather.regions import REGIONS
 
+from . import push
 from .forms import ManualForm
 from .models import AutoSend, Device, Notification, Source
 from .wording import RULES, TEMPLATES
@@ -50,6 +51,7 @@ class NotificationAdmin(ReadOnlyAdmin):
         "created_by",
         "title",
         "body",
+        "alarm",
         "area",
         "magnitude",
         "recipients",
@@ -71,7 +73,11 @@ class NotificationAdmin(ReadOnlyAdmin):
 
     @display(description="상태")
     def status(self, notification):
-        return "보냄" if notification.sent_at else "보내지 않음 (푸시 준비 중)"
+        failed = f"보내지 못함: {notification.error}" if notification.error else ""
+        if notification.sent_at:
+            sent = f"{notification.delivered}대에 보냄" if notification.delivered else ""
+            return ", ".join(filter(None, [sent, failed]))
+        return failed or "기록만 남김"
 
     @display(description="지역")
     def area(self, notification):
@@ -109,9 +115,8 @@ class NotificationAdmin(ReadOnlyAdmin):
                 test = form.build(Trigger.TEST, request.user)
                 test.save()
                 self.log_addition(request, test, "시험 발송")
-                messages.success(
-                    request, "시험 발송을 기록에 남겼습니다. 아직 휴대폰으로 가지는 않습니다."
-                )
+                self._send_test(request, test)
+        testers = Device.objects.filter(is_tester=True).count()
         context = {
             **self.admin_site.each_context(request),
             "title": "수동 발송",
@@ -134,13 +139,30 @@ class NotificationAdmin(ReadOnlyAdmin):
                     "source": template.source,
                     "title": template.title,
                     "body": " ".join(template.body),
+                    "alarm": template.alarm,
                 }
                 for key, template in TEMPLATES.items()
             },
             "preview_area": preview and self.area(preview),
-            "testers": Device.objects.filter(is_tester=True).count(),
+            "testers": testers,
         }
         return TemplateResponse(request, "admin/send_notification.html", context)
+
+    def _send_test(self, request, test):
+        if not test.recipients:
+            messages.warning(
+                request,
+                "시험용 휴대폰이 없습니다. 휴대폰 메뉴에서 내 휴대폰을 시험용으로 정하세요.",
+            )
+            return
+        waiting = push.confirm(test, push.send(test))
+        if test.error:
+            messages.error(request, f"시험 알림을 보내지 못했습니다. {test.error}")
+        if test.delivered:
+            text = f"{test.delivered}대에 시험 알림을 보냈습니다."
+            if waiting:
+                text += " Apple이 받았는지는 아직 확인하지 못했습니다."
+            messages.success(request, text)
 
 
 @admin.register(AutoSend)

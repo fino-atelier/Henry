@@ -59,6 +59,13 @@ class ManualForm(forms.Form):
         widget=UnfoldAdminSelectWidget,
         help_text="기상특보일 때 고르면 내용의 [행동요령] 자리에 들어갑니다.",
     )
+    alarm = forms.BooleanField(
+        label="경보음으로 보내기",
+        required=False,
+        initial=True,
+        widget=UnfoldBooleanWidget,
+        help_text="끄면 일반 알림 소리로 보내고, 방해 금지 모드에서는 보이지 않습니다.",
+    )
     nationwide = forms.BooleanField(
         label="전국에 보내기", required=False, widget=UnfoldBooleanWidget
     )
@@ -118,7 +125,10 @@ class ManualForm(forms.Form):
             created_by=user,
             event=f"{trigger}:{key}",
             regions=_expand(data["regions"]),
-            **{name: data[name] for name in ("source", "title", "body", "nationwide", "magnitude")},
+            **{
+                name: data[name]
+                for name in ("source", "title", "body", "alarm", "nationwide", "magnitude")
+            },
         )
         notification.recipients = notification.devices().count()
         return notification

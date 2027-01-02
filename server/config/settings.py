@@ -157,8 +157,8 @@ def _menu(title, icon, model):
 
 # 관리자 화면의 디자인. 아이콘 이름은 fonts.google.com/icons에서 찾는다.
 UNFOLD = {
-    "SITE_TITLE": "Henry 관리",
-    "SITE_HEADER": "Henry",
+    "SITE_TITLE": "Henry Django 관리",
+    "SITE_HEADER": "Henry Django",
     "SITE_SUBHEADER": "관리 화면",
     "SITE_URL": None,
     "SITE_ICON": lambda request: static("henry/icon.svg"),
