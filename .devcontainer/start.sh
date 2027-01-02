@@ -29,8 +29,9 @@ echo "앱을 준비하고 있습니다. 처음에는 몇 분 걸릴 수 있습�
 since=$(docker inspect -f '{{.State.StartedAt}}' "$(docker compose ps -q mobile)")
 for _ in $(seq 150); do
   logs=$(docker compose logs --no-log-prefix --since "$since" mobile 2>&1)
-  if grep -q "exp://" <<<"$logs"; then
-    grep -E "▄|█|exp://" <<<"$logs"
+  # 터널은 보안 연결이라 주소가 exps://로 시작한다.
+  if grep -qE "exps?://" <<<"$logs"; then
+    grep -E "▄|█|▀|exps?://" <<<"$logs"
     echo "Expo Go로 QR코드를 찍으세요. 작업이 끝나면 Codespace를 멈추세요."
     exit 0
   fi
