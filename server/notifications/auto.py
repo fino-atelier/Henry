@@ -1,4 +1,7 @@
-"""새로 받은 통보문으로 알림을 만든다. watch_alerts가 자료를 확인할 때마다 부른다."""
+"""새로 받은 통보문으로 알림을 만든다. 보내는 일은 delivery가 한다.
+
+watch_alerts가 자료를 확인할 때마다 부른다.
+"""
 
 from collections import defaultdict
 from datetime import timedelta
@@ -27,12 +30,8 @@ def create(source, now):
     }[source](now)
     count = 0
     for event, values in planned:
-        notification = Notification(
-            source=source, trigger=Notification.Trigger.AUTO, event=event, **values
-        )
-        fields = {**values, "source": source, "trigger": notification.trigger}
-        fields["recipients"] = notification.devices().count()
-        count += Notification.objects.get_or_create(event=event, defaults=fields)[1]
+        trigger = Notification.Trigger.AUTO
+        count += Notification.issue(event, source=source, trigger=trigger, **values)[1]
     return count
 
 

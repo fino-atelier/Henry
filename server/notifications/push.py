@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from collections import Counter
 from itertools import batched
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -25,24 +26,30 @@ GONE = "DeviceNotRegistered"
 ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError)
 
 
-def send(notification):
-    """보내고 결과를 기록한다. 실패해도 오류를 던지지 않는다."""
-    message = {
+def message(notification, seconds=EXPIRES_SECONDS):
+    return {
         "title": notification.title,
         "body": notification.body,
         "sound": ALARM_SOUND if notification.alarm else "default",
         "interruptionLevel": "time-sensitive" if notification.breaks_focus else "active",
         "priority": "high",
-        "ttl": EXPIRES_SECONDS,
+        "ttl": seconds,
+        # 같은 알림이 두 번 가도 휴대폰에는 하나만 남는다.
+        "collapseId": f"henry-{notification.pk}",
     }
+
+
+def send(notification):
+    """시험 발송. 바로 보내고 결과를 기록한다. 실패해도 오류를 던지지 않는다."""
+    content = message(notification)
     receipts, failures = {}, []
     addresses = notification.devices().values_list("token", flat=True)
     for tokens in batched(addresses, BATCH, strict=False):
         try:
-            tickets = _post("send", [{**message, "to": tokens}])
+            tickets = post("send", [{**content, "to": tokens}])
             results = list(zip(tokens, tickets, strict=True))
         except ERRORS as error:
-            failures += [_describe(error)] * len(tokens)
+            failures += [describe(error)] * len(tokens)
             continue
         for token, ticket in results:
             if ticket["status"] == "ok":
@@ -50,7 +57,7 @@ def send(notification):
             else:
                 failures.append(_reject(token, ticket))
     notification.delivered = len(receipts)
-    notification.error = _summarize(failures)
+    notification.error = summarize(failures)
     if receipts:
         notification.sent_at = timezone.now()
     notification.save(update_fields=["delivered", "error", "sent_at"])
@@ -65,23 +72,23 @@ def confirm(notification, receipts, attempts=4, wait=1):
             break
         time.sleep(wait)
         try:
-            results = _post("getReceipts", {"ids": list(waiting)})
+            results = post("getReceipts", {"ids": list(waiting)})
             for id in waiting.keys() & results.keys():
                 token = waiting.pop(id)
                 if results[id]["status"] != "ok":
                     failures.append(_reject(token, results[id]))
         except ERRORS as error:
             # 보내기는 이미 끝났으므로 확인만 그만둔다.
-            logger.warning("알림 결과 확인 실패: %s", _describe(error))
+            logger.warning("알림 결과 확인 실패: %s", describe(error))
             break
     if failures:
         notification.delivered -= len(failures)
-        notification.error = _summarize(failures)
+        notification.error = summarize(failures)
         notification.save(update_fields=["delivered", "error"])
     return len(waiting)
 
 
-def _post(path, body):
+def post(path, body):
     request = Request(  # noqa: S310
         BASE_URL + path,
         json.dumps(body).encode(),
@@ -91,19 +98,22 @@ def _post(path, body):
         return json.load(reply)["data"]
 
 
-def _reject(token, result):
+def reason(result):
     # message에는 알림용 주소가 들어 있어 정해진 오류 이름만 남긴다.
-    error = str((result.get("details") or {}).get("error") or "알 수 없는 오류")
+    return str((result.get("details") or {}).get("error") or "알 수 없는 오류")[:50]
+
+
+def _reject(token, result):
+    error = reason(result)
     if error == GONE:
         # 앱을 지웠거나 알림을 끈 휴대폰이다. Apple은 더 보내지 말라고 한다.
         Device.objects.filter(token=token).delete()
     return error
 
 
-def _describe(error):
+def describe(error):
     return f"HTTP {error.code}" if isinstance(error, HTTPError) else type(error).__name__
 
 
-def _summarize(failures):
-    counts = {name: failures.count(name) for name in dict.fromkeys(failures)}
-    return ", ".join(f"{name} {count}대" for name, count in counts.items())[:200]
+def summarize(failures):
+    return ", ".join(f"{name} {count}대" for name, count in Counter(failures).items())[:200]

@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
+from django.db.models import Count, Q
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -60,6 +61,10 @@ class NotificationAdmin(ReadOnlyAdmin):
     readonly_fields = ["created_at", "area", "status"]
     list_select_related = ["created_by"]
 
+    def get_queryset(self, request):
+        waiting = Count("deliveries", filter=Q(deliveries__ticket=""))
+        return super().get_queryset(request).annotate(waiting=waiting)
+
     def has_add_permission(self, request):
         return ModelAdmin.has_add_permission(self, request)
 
@@ -73,11 +78,15 @@ class NotificationAdmin(ReadOnlyAdmin):
 
     @display(description="상태")
     def status(self, notification):
-        failed = f"보내지 못함: {notification.error}" if notification.error else ""
-        if notification.sent_at:
-            sent = f"{notification.delivered}대에 보냄" if notification.delivered else ""
-            return ", ".join(filter(None, [sent, failed]))
-        return failed or "기록만 남김"
+        parts = []
+        if notification.waiting:
+            parts.append(f"{notification.waiting}대 보내는 중")
+        if notification.delivered:
+            parts.append(f"{notification.delivered}대에 보냄")
+        if notification.error:
+            parts.append(f"보내지 못함: {notification.error}")
+        empty = "기록만 남김" if notification.recipients else "받을 휴대폰 없음"
+        return ", ".join(parts) or empty
 
     @display(description="지역")
     def area(self, notification):
@@ -95,19 +104,22 @@ class NotificationAdmin(ReadOnlyAdmin):
         if request.method == "POST" and form.is_valid() and step != "edit":
             preview = form.build(Trigger.MANUAL, request.user)
             if step == "send":
-                notification, created = Notification.objects.get_or_create(
-                    event=preview.event,
-                    defaults={
+                notification, created = Notification.issue(
+                    **{
                         field.name: getattr(preview, field.name)
                         for field in Notification._meta.concrete_fields
-                        if field.name not in ("id", "event", "created_at")
+                        if field.name not in ("id", "created_at")
                     },
                 )
                 if created:
                     self.log_addition(request, notification, "수동 발송")
-                messages.success(
-                    request, "발송 기록에 남겼습니다. 아직 휴대폰으로 가지는 않습니다."
-                )
+                if not notification.recipients:
+                    messages.warning(request, "받을 휴대폰이 없어 기록만 남겼습니다.")
+                elif created:
+                    text = f"{notification.recipients}대에 보내기 시작했습니다."
+                    messages.success(request, f"{text} 새로고침하면 상태가 바뀝니다.")
+                else:
+                    messages.info(request, "이미 보낸 알림이라 다시 보내지 않았습니다.")
                 return redirect(
                     reverse("admin:notifications_notification_change", args=[notification.pk])
                 )

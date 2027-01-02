@@ -13,7 +13,7 @@ from alerts.zones import ZONES, Zone
 
 from . import auto, push
 from .actions import EARTHQUAKE_ACTION, TSUNAMI_ACTION, WARNING_ACTIONS, for_warning
-from .models import AutoSend, Device, Notification, Source
+from .models import AutoSend, Delivery, Device, Notification, Source
 from .wording import TEMPLATES, write
 
 Action, Level = WarningReport.Action, WarningReport.Level
@@ -86,6 +86,7 @@ class AutoTests(TestCase):
         self.assertIn("따뜻하게 입으세요", notification.body)
         self.assertEqual(list(notification.devices()), [inside])
         self.assertEqual(notification.recipients, 1)
+        self.assertEqual(Delivery.objects.get().device, inside)
 
     def test_warning_groups_zones_and_adds_only_late_ones(self):
         self.warning()
@@ -237,16 +238,26 @@ class AdminTests(TestCase):
         self.assertContains(self.post("preview", alarm="on"), "지진과 지진해일만 보여줌")
 
     def test_sends_once_even_if_pressed_twice(self):
-        for _ in range(2):
-            response = self.post("send")
+        phone = device(region="KR-1111000000")
+        device(region="KR-1114000000")
+        for text in ("1대에 보내기 시작했습니다", "이미 보낸 알림이라"):
+            response = self.post("send", alarm="on")
+            self.assertContains(self.client.get(response.url), text)
             notification = Notification.objects.get()
-            self.assertRedirects(
-                response, f"/admin/notifications/notification/{notification.pk}/change/"
+            self.assertEqual(
+                response.url, f"/admin/notifications/notification/{notification.pk}/change/"
             )
         self.assertEqual(notification.trigger, Trigger.MANUAL)
         self.assertEqual(notification.created_by, self.user)
         self.assertEqual(notification.regions, ["KR-1111000000"])
-        self.assertIsNone(notification.sent_at)
+        self.assertTrue(notification.alarm)
+        # 보내는 일은 watch_alerts가 하므로 대기 목록에만 넣는다.
+        self.assertEqual(Delivery.objects.get().device, phone)
+        self.assertContains(self.client.get("/admin/notifications/notification/"), "1대 보내는 중")
+
+    def test_tells_when_nobody_receives(self):
+        response = self.post("send")
+        self.assertContains(self.client.get(response.url), "받을 휴대폰이 없어")
 
     def test_test_goes_only_to_testers(self):
         tester = device(is_tester=True, warnings=False)
@@ -254,7 +265,7 @@ class AdminTests(TestCase):
         tickets = [{"status": "ok", "id": "1"}]
         with (
             patch.object(push.time, "sleep"),
-            patch.object(push, "_post", side_effect=[tickets, {"1": {"status": "ok"}}]) as post,
+            patch.object(push, "post", side_effect=[tickets, {"1": {"status": "ok"}}]) as post,
         ):
             self.assertContains(self.post("test"), "1대에 시험 알림을 보냈습니다.")
         self.assertEqual(post.call_args_list[0].args[1][0]["to"], (tester.token,))
@@ -265,15 +276,8 @@ class AdminTests(TestCase):
     def test_test_explains_problems(self):
         self.assertContains(self.post("test"), "시험용 휴대폰이 없습니다")
         device(is_tester=True)
-        with patch.object(push, "_post", side_effect=TimeoutError):
+        with patch.object(push, "post", side_effect=TimeoutError):
             self.assertContains(self.post("test"), "보내지 못했습니다. TimeoutError 1대")
-
-    def test_real_sending_is_not_connected_yet(self):
-        device(region="KR-1111000000")
-        with patch.object(push, "_post") as post:
-            self.post("send", alarm="on")
-        post.assert_not_called()
-        self.assertTrue(Notification.objects.get().alarm)
 
     def test_includes_regions_hidden_from_the_list(self):
         device(region="KR-3611000000")
