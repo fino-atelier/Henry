@@ -1,13 +1,13 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Keyboard, TextInput, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { KeyboardDoneBar } from '../KeyboardDoneBar';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
@@ -18,6 +18,8 @@ import { TodoSheet } from './TodoSheet';
 import { addTodo, listTodos, removeTodo, setTodoDone, updateTodo, type Todo } from './todos';
 
 export function TodoScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const db = useSQLiteContext();
   // undefined는 아직 불러오는 중이라는 뜻이다. 빈 목록([])과 구분한다.
   const todos = useStoredData('todos', listTodos, '할 일을 불러오지 못했습니다');
@@ -92,7 +94,7 @@ export function TodoScreen() {
             submitBehavior="submit"
             returnKeyType="done"
             placeholder="할 일을 입력하세요"
-            placeholderTextColor="#667085"
+            placeholderTextColor={colors.textTertiary}
             accessibilityLabel="새 할 일"
           />
           <Button
@@ -149,29 +151,29 @@ export function TodoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
-  heading: { marginTop: 16, ...type.largeTitle, color: '#101828' },
-  summary: { marginTop: 4, ...type.subheadline, color: '#667085' },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
+  heading: { marginTop: 16, ...type.largeTitle, color: colors.text },
+  summary: { marginTop: 4, ...type.subheadline, color: colors.textTertiary },
   form: { flexDirection: 'row', gap: 8, marginTop: 20 },
   input: {
     flex: 1,
     minHeight: 48,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#98a2b3',
+    borderColor: colors.border,
     borderRadius: 10,
     ...type.body,
-    color: '#101828',
+    color: colors.text,
   },
   add: {
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: 18,
     borderRadius: 10,
-    backgroundColor: ACCENT,
+    backgroundColor: colors.accentFill,
   },
   addDisabled: { opacity: 0.4 },
-  addText: { ...type.callout, fontWeight: '600', color: '#fff' },
-  empty: { marginTop: 32, textAlign: 'center', ...type.callout, color: '#667085' },
-});
+  addText: { ...type.callout, fontWeight: '600', color: colors.onAccent },
+  empty: { marginTop: 32, textAlign: 'center', ...type.callout, color: colors.textTertiary },
+}));

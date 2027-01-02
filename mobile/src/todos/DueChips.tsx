@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { dayFrom } from '../dates';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { formatDue, type Due } from './due';
 
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export function DueChips({ due, now, onChange, onOpenSheet }: Props) {
+  const styles = useStyles();
   const quick = [
     { label: '오늘', date: dayFrom(now, 0) },
     { label: '내일', date: dayFrom(now, 1) },
@@ -46,6 +47,7 @@ export function DueChips({ due, now, onChange, onOpenSheet }: Props) {
 }
 
 function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Button
       style={[styles.chip, props.selected && styles.chipSelected]}
@@ -59,17 +61,17 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, marginBottom: 16 },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#98a2b3',
+    borderColor: colors.border,
     borderRadius: 22,
   },
-  chipSelected: { backgroundColor: ACCENT, borderColor: ACCENT },
-  text: { ...type.subheadline, color: '#344054' },
-  textSelected: { fontWeight: '600', color: '#fff' },
-});
+  chipSelected: { backgroundColor: colors.accentFill, borderColor: colors.accentFill },
+  text: { ...type.subheadline, color: colors.chipText },
+  textSelected: { fontWeight: '600', color: colors.onAccent },
+}));

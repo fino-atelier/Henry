@@ -1,19 +1,14 @@
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from './Button';
+import { type Colors } from './colors';
 import { Text } from './Text';
+import { themedStyles, useColors } from './theme';
 import { type } from './typography';
 
-// 관리자 지도와 같은 뜻의 색이다. 경보는 빨강, 주의보는 테라코타, 아직 발효 전이면 노랑.
-const TONES = {
-  warning: { color: '#9b0821', backgroundColor: '#fdecee' },
-  advisory: { color: '#a8431f', backgroundColor: '#fdf0ea' },
-  upcoming: { color: '#7a5d00', backgroundColor: '#fdf6d8' },
-};
-
 type Props = {
-  tone: keyof typeof TONES;
+  tone: keyof Colors['alert'];
   title: string;
   detail: string;
   onPress?: () => void;
@@ -21,7 +16,9 @@ type Props = {
 };
 
 export function AlertCard({ tone, title, detail, onPress, hint }: Props) {
-  const { color, backgroundColor } = TONES[tone];
+  const styles = useStyles();
+  const colors = useColors();
+  const { color, backgroundColor } = colors.alert[tone];
   return (
     <Button
       style={[styles.card, { backgroundColor, borderColor: color }]}
@@ -44,7 +41,7 @@ export function AlertCard({ tone, title, detail, onPress, hint }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,5 +52,5 @@ const styles = StyleSheet.create({
   },
   content: { flex: 1, gap: 2 },
   title: type.headline,
-  detail: { ...type.subheadline, lineHeight: 22, color: '#475467' },
-});
+  detail: { ...type.subheadline, lineHeight: 22, color: colors.textSecondary },
+}));

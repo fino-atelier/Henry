@@ -1,7 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '../Button';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { fullName } from './region';
 import { describe, formatDegrees, localHour, type Weather } from './weather';
@@ -9,6 +10,7 @@ import { WeatherIcon } from './WeatherIcon';
 
 // 오늘 화면에 보여주는 짧은 날씨. 누르면 자세한 날씨가 열린다.
 export function WeatherCard({ weather, onPress }: { weather: Weather; onPress: () => void }) {
+  const styles = useStyles();
   const { current, days, region, source } = weather;
   const hour = localHour(current.observedAt);
   const today = days[0];
@@ -37,17 +39,17 @@ export function WeatherCard({ weather, onPress }: { weather: Weather; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     padding: 16,
     borderRadius: 16,
-    backgroundColor: '#faf3ef',
+    backgroundColor: colors.card,
   },
-  temperature: { ...type.largeTitle, fontWeight: '400', color: '#101828' },
+  temperature: { ...type.largeTitle, fontWeight: '400', color: colors.text },
   content: { flex: 1, gap: 2 },
-  label: { ...type.headline, color: '#101828' },
-  detail: { ...type.subheadline, color: '#475467' },
-});
+  label: { ...type.headline, color: colors.text },
+  detail: { ...type.subheadline, color: colors.textSecondary },
+}));

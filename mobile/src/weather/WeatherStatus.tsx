@@ -1,9 +1,8 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { fullName, type Region } from './region';
 import type { Weather } from './weather';
@@ -17,6 +16,7 @@ type Props = {
 
 // 날씨를 보여줄 수 없는 이유와 할 수 있는 일을 알려준다. 잘 받았으면 아무것도 보이지 않는다.
 export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
+  const styles = useStyles();
   const router = useRouter();
 
   if (region === undefined) return null;
@@ -43,6 +43,7 @@ export function WeatherStatus({ region, weather, failed, onRetry }: Props) {
 }
 
 function ActionButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useStyles();
   return (
     <Button style={styles.button} onPress={onPress} accessibilityRole="button">
       <Text style={styles.buttonText}>{label}</Text>
@@ -50,13 +51,13 @@ function ActionButton({ label, onPress }: { label: string; onPress: () => void }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   message: {
     marginTop: 16,
     textAlign: 'center',
     ...type.callout,
     lineHeight: 24,
-    color: '#667085',
+    color: colors.textTertiary,
   },
   button: {
     alignSelf: 'center',
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingHorizontal: 20,
     borderRadius: 10,
-    backgroundColor: ACCENT,
+    backgroundColor: colors.accentFill,
   },
-  buttonText: { ...type.callout, fontWeight: '600', color: '#fff' },
-});
+  buttonText: { ...type.callout, fontWeight: '600', color: colors.onAccent },
+}));

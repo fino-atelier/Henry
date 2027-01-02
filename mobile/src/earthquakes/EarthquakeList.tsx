@@ -1,7 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AlertCard } from '../AlertCard';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import {
   describeEarthquake,
@@ -20,6 +21,7 @@ type Props = {
 
 // 하루 동안의 국내 지진과 발효 중인 지진해일 특보. 없으면 아무것도 보이지 않는다.
 export function EarthquakeList({ data, failed, now, minMagnitude }: Props) {
+  const styles = useStyles();
   const tsunamis = data?.tsunamis ?? [];
   const earthquakes = pickEarthquakes(data?.earthquakes ?? [], minMagnitude);
   const note = earthquakeNote(data, failed, now);
@@ -53,7 +55,7 @@ export function EarthquakeList({ data, failed, now, minMagnitude }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   list: { gap: 8 },
-  note: { marginBottom: 12, ...type.footnote, lineHeight: 18, color: '#667085' },
-});
+  note: { marginBottom: 12, ...type.footnote, lineHeight: 18, color: colors.textTertiary },
+}));

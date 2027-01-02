@@ -5,11 +5,11 @@ import { useRef, type ReactNode } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT } from '../colors';
 import { removeAllData } from '../database';
 import { getMinMagnitude, MAGNITUDES, saveMinMagnitude } from '../earthquakes/earthquakes';
 import { getPreferences, savePreference, type Preferences } from '../notifications/preferences';
 import { Text } from '../Text';
+import { themedStyles, useColors } from '../theme';
 import { type } from '../typography';
 import { useStoredData } from '../useStoredData';
 import { fullName, getRegion } from '../weather/region';
@@ -21,6 +21,8 @@ const NOTIFICATIONS: { name: keyof Preferences; label: string }[] = [
 ];
 
 export function SettingsScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const db = useSQLiteContext();
   const region = useStoredData('settings', getRegion, '지역을 불러오지 못했습니다');
@@ -109,7 +111,7 @@ export function SettingsScreen() {
               <Switch
                 value={preferences[name]}
                 onValueChange={(enabled) => toggle(name, enabled)}
-                trackColor={{ true: ACCENT }}
+                trackColor={{ true: colors.accentFill }}
                 accessibilityLabel={`${label} 알림`}
               />
             </View>
@@ -166,6 +168,7 @@ export function SettingsScreen() {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle} accessibilityRole="header">
@@ -176,12 +179,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
   scroll: { paddingBottom: 24 },
   section: { marginTop: 24 },
-  sectionTitle: { marginBottom: 4, ...type.title3, color: '#101828' },
-  note: { marginVertical: 6, ...type.subheadline, lineHeight: 22, color: '#667085' },
+  sectionTitle: { marginBottom: 4, ...type.title3, color: colors.text },
+  note: { marginVertical: 6, ...type.subheadline, lineHeight: 22, color: colors.textTertiary },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,7 +193,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#d0d5dd',
+    borderBottomColor: colors.separator,
   },
   choices: { flexDirection: 'row', gap: 8, marginTop: 6 },
   choice: {
@@ -199,14 +202,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#d0d5dd',
+    borderColor: colors.separator,
     borderRadius: 10,
   },
-  choiceSelected: { borderColor: ACCENT, backgroundColor: ACCENT },
-  choiceText: { ...type.body, color: '#101828' },
-  choiceTextSelected: { fontWeight: '700', color: '#fff' },
-  label: { ...type.body, color: '#101828' },
-  value: { ...type.body, color: '#667085' },
-  link: { flexShrink: 1, textAlign: 'right', ...type.body, color: ACCENT },
-  remove: { ...type.headline, color: '#b42318' },
-});
+  choiceSelected: { borderColor: colors.accentFill, backgroundColor: colors.accentFill },
+  choiceText: { ...type.body, color: colors.text },
+  choiceTextSelected: { fontWeight: '700', color: colors.onAccent },
+  label: { ...type.body, color: colors.text },
+  value: { ...type.body, color: colors.textTertiary },
+  link: { flexShrink: 1, textAlign: 'right', ...type.body, color: colors.accent },
+  remove: { ...type.headline, color: colors.danger },
+}));

@@ -1,15 +1,16 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button } from '../Button';
-import { ACCENT, ACCENT_DARK } from '../colors';
 import { hapticSelection } from '../haptics';
 import { Text } from '../Text';
+import { themedStyles } from '../theme';
 import { type } from '../typography';
 import { MAX_MOODS, MOODS, toggleMood, type MoodId } from './moods';
 
 type Props = { moods: MoodId[]; onChange: (moods: MoodId[]) => void };
 
 export function MoodPicker({ moods, onChange }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.grid}>
       {MOODS.map(({ id, emoji, label }) => {
@@ -37,7 +38,7 @@ export function MoodPicker({ moods, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   mood: {
     width: '25%',
@@ -49,9 +50,9 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     borderRadius: 12,
   },
-  selected: { borderColor: ACCENT, backgroundColor: '#fff1ea' },
+  selected: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   disabled: { opacity: 0.35 },
   emoji: { fontSize: 24 },
-  label: { ...type.footnote, color: '#475467' },
-  labelSelected: { fontWeight: '600', color: ACCENT_DARK },
-});
+  label: { ...type.footnote, color: colors.textSecondary },
+  labelSelected: { fontWeight: '600', color: colors.onAccentSoft },
+}));

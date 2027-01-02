@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { AppState, Image, Keyboard, Platform, StyleSheet, View } from 'react-native';
+import { AppState, Image, Keyboard, Platform, View } from 'react-native';
 import { FullWindowOverlay } from 'react-native-screens';
+
+import { themedStyles } from './theme';
 
 // 앱을 전환하는 동안 할 일이나 일기가 미리보기에 보이지 않도록 화면을 덮는다.
 // iPhone은 전환을 시작하는 순간 'inactive'가 된다.
 // 입력 창 안에서는 overSheet를 켠다. 창 위쪽 틈으로 보이는 뒤 화면까지 덮는다.
 export function PrivacyCover({ overSheet = false }: { overSheet?: boolean }) {
+  const styles = useStyles();
   const [covered, setCovered] = useState(false);
 
   useEffect(() => {
@@ -35,7 +38,7 @@ export function PrivacyCover({ overSheet = false }: { overSheet?: boolean }) {
   return covered && <FullWindowOverlay>{cover}</FullWindowOverlay>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles((colors) => ({
   cover: {
     position: 'absolute',
     top: 0,
@@ -44,7 +47,7 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff7ec',
+    backgroundColor: colors.cover,
   },
   image: { width: 190, height: 190 },
-});
+}));

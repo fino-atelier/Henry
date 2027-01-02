@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 
-import { ACCENT } from '../colors';
+import { themedStyles, useColors } from '../theme';
 import { useNow } from '../useNow';
 import { useStoredData } from '../useStoredData';
 import { getRegion } from './region';
@@ -12,6 +12,8 @@ import { WeatherStatus } from './WeatherStatus';
 import { WeatherView } from './WeatherView';
 
 export function WeatherScreen() {
+  const styles = useStyles();
+  const colors = useColors();
   const router = useRouter();
   const [now, refresh] = useNow();
   const [pulledAt, setPulledAt] = useState<Date>();
@@ -25,7 +27,7 @@ export function WeatherScreen() {
       contentInsetAdjustmentBehavior="automatic"
       refreshControl={
         <RefreshControl
-          tintColor={ACCENT}
+          tintColor={colors.accent}
           // 앱으로 돌아와 저절로 받을 때는 표시하지 않는다.
           refreshing={loading && pulledAt === now}
           onRefresh={() => setPulledAt(refresh())}
@@ -41,6 +43,6 @@ export function WeatherScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#fff', paddingHorizontal: 20 },
-});
+const useStyles = themedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20 },
+}));
