@@ -1,8 +1,11 @@
-"""기상특보, 지진, 지진해일을 정해진 간격으로 확인한다. 서버와 따로, 하나만 켜 둔다."""
+"""기상특보, 지진, 지진해일을 정해진 간격으로 확인하고 알림을 보낸다.
+
+서버와 따로, 하나만 켜 둔다.
+"""
 
 import logging
 import signal
-from threading import Event
+from threading import Event, Thread
 from time import monotonic
 
 import prometheus_client
@@ -14,7 +17,7 @@ from django.utils import timezone
 from alerts import kma_earthquakes, kma_warnings
 from alerts.models import SourceCheck
 from config import data_go_kr
-from notifications import auto
+from notifications import auto, delivery
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ CHECKERS = {
 
 
 class Command(BaseCommand):
-    help = "기상특보, 지진, 지진해일을 확인해 저장한다."
+    help = "기상특보, 지진, 지진해일을 확인해 저장하고 알림을 보낸다."
 
     def handle(self, *args, **options):
         intervals = get_intervals(settings.EARTHQUAKE_CHECK_SECONDS)
@@ -55,6 +58,9 @@ class Command(BaseCommand):
             for result in ("ok", "error"):
                 CHECKS.labels(source, result)
         prometheus_client.start_http_server(METRICS_PORT)
+        # 확인과 발송이 서로 기다리지 않게 따로 돌린다.
+        sender = Thread(target=delivery.run, args=[stop], name="delivery", daemon=True)
+        sender.start()
 
         while not stop.is_set():
             for source, time in due.items():
@@ -67,6 +73,8 @@ class Command(BaseCommand):
                 run_check(source)
                 notify(source)
             stop.wait(max(0, min(due.values()) - monotonic()))
+        # 보내던 것은 마치고 끈다.
+        sender.join(timeout=20)
 
 
 def get_intervals(earthquake_seconds):

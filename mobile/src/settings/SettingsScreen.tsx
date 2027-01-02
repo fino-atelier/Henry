@@ -112,7 +112,6 @@ export function SettingsScreen() {
 
       <Section title="알림">
         <Text style={styles.note}>
-          알림은 아직 시험하고 있어요. 지금 고르면 실제 경보 알림이 시작될 때 그대로 적용돼요.
           기상특보는 위에서 고른 지역의 것만 알려드려요.
         </Text>
         {permission === 'unavailable' && (

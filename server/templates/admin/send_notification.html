@@ -13,7 +13,7 @@
 
 {% block content %}
     <div id="content-main" class="max-w-3xl">
-        {% include "unfold/helpers/messages/warning.html" with message="지금은 시험 발송만 휴대폰으로 갑니다. 시험용이 아닌 휴대폰에 보내면 기록만 남습니다." %}
+        {% include "unfold/helpers/messages/warning.html" with message="실제 이용자의 휴대폰으로 갑니다. 보낸 알림은 되돌릴 수 없으니, 시험용 휴대폰에 먼저 보내 보세요." %}
 
         <form method="post" novalidate>
             {% csrf_token %}
