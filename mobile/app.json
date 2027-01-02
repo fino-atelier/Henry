@@ -11,6 +11,9 @@
     "ios": {
       "bundleIdentifier": "com.finoatelier.henry",
       "supportsTablet": true,
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
+      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -43,7 +46,13 @@
       "expo-sqlite",
       "@react-native-community/datetimepicker",
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "sounds": ["./assets/warning.wav"]
+        }
+      ]
     ],
     "extra": {
       "eas": {
