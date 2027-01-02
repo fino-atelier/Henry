@@ -2,5 +2,7 @@
 # 필요 없는 재시작이 생기므로 LF로 고정한다.
 k8s/** text eol=lf
 server/** text eol=lf
+.devcontainer/** text eol=lf
+compose.codespaces.yaml text eol=lf
 .env.example text eol=lf
 server/**/*.mo binary
