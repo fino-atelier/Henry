@@ -2,7 +2,7 @@
 # 휴대폰과 같은 Wi-Fi가 아니므로 앱은 Expo 터널로, 서버는 GitHub이 열어 주는 주소로 접속한다.
 services:
   mobile:
-    command: sh -c "npm install && npx expo start --tunnel --port 8081"
+    command: sh -c "npm install && npx expo start --go --tunnel --port 8081"
     environment:
       EXPO_TOKEN: ${EXPO_TOKEN:?Codespaces 비밀 값에 EXPO_TOKEN을 넣으세요}
       EXPO_PUBLIC_API_URL: https://${CODESPACE_NAME:?Codespaces에서 실행하세요}-8001.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}

@@ -7,8 +7,13 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
+    "owner": "fino-atelier",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "com.finoatelier.henry",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -39,6 +44,11 @@
       "@react-native-community/datetimepicker",
       "expo-router",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f442df9e-e4b2-40f0-8714-09b6ce02f3d1"
+      }
+    }
   }
 }
